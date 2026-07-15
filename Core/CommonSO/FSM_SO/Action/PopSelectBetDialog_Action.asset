@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-22207258288836596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: Fold
+  m_EditorClassIdentifier: 
+  value: 2
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b6dc71d5a4aa949949b65ce6468f55, type: 3}
+  m_Name: PopSelectBetDialog_Action
+  m_EditorClassIdentifier: 
+  targetActorParams:
+    type: 1
+    specificIndex: 
+    indexOffset: 0
+    subDeckIndex: 0
+  dialogType: 1
+  callbackActionName: BetChoice
+  displayText:
+  - Bet
+  - Choose your next move
+  dialogPropertiesArray:
+    props:
+    - propertyType: 1
+      property: {fileID: 8357886946530932839}
+    - propertyType: 1
+      property: {fileID: 8686961260107336676}
+    - propertyType: 1
+      property: {fileID: -22207258288836596}
+--- !u!114 &8357886946530932839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: Raise
+  m_EditorClassIdentifier: 
+  value: 0
+--- !u!114 &8686961260107336676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: Call
+  m_EditorClassIdentifier: 
+  value: 1

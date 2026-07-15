@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 915c1868180d4fb6ad232e55b5b2bf76, type: 3}
+  m_Name: TileDeal_5Cards_PreAction
+  m_EditorClassIdentifier: 
+  subjectActorParams:
+    type: 5
+    specificIndex: 00000000
+    indexOffset: 0
+    subDeckIndex: 0
+  cardChoice:
+    count: 5
+    rule: 1
+    isRevealedToPicker: 0

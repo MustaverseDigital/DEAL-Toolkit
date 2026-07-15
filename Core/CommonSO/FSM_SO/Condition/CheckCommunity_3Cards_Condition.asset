@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4250fa7008bf42ed86e435a53f2da47e, type: 3}
+  m_Name: CheckCommunity_3Cards_Condition
+  m_EditorClassIdentifier: 
+  actor: 6
+  actorParams: 00000000
+  subjectActorParams:
+    type: 6
+    specificIndex: 00000000
+    indexOffset: 0
+    subDeckIndex: 0
+  count: 3
