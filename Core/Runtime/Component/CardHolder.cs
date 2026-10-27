@@ -30,7 +30,6 @@ namespace Mustaverse.DEAL
         public int Index;
         public ActionActor Actor;
         public Avatar avatar;
-        public ChipHolder AttachedChipHolder;
         public abstract int GetHolderId();
         public abstract int GetSize();
         public readonly List<BaseCard> CardPickBuffer = new List<BaseCard>();

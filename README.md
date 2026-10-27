@@ -52,6 +52,8 @@ Every place a game needs its own rules is an open seam:
 | Add card mechanics | `ModifierCondition` / `ModifierEffect` / `StatusSO` subclasses |
 | Swap how player input arrives (human, bot, remote) | `IPlayerInput` behind `SeatRegistry` |
 | Run deterministic multiplayer logic in-process | `INetTransport` + `LoopbackTransport` |
+| Give a result screen its full reading time before the next state | `DealFSM.HoldTransitions(seconds, clock)` |
+| Replay a round after a disconnect without reloading the scene | `DealFSM.RestartFSMAt(state)` |
 
 ## Module maturity
 
@@ -60,9 +62,10 @@ Be aware of what's battle-tested and what's newer:
 | Module | Status |
 |---|---|
 | FSM engine, card/trait system, status system, scoring pipeline, command system | **Stable** — shipping in Aurayale |
-| Poker evaluation (`Mustaverse.DEAL.Poker`) | **Stable** — slated to move into its own assembly so non-poker games don't reference it |
+| Poker evaluation (`Mustaverse.DEAL.Poker`) | **Stable** — its own assembly; non-poker games never reference it (or the PHEval dependency) |
+| Damage pipeline (`IDamageModifier`) | **Stable** — Aurayale's damage-mitigation flow resolves through it |
 | Seats/input seam, determinism seam (`IRng`, `BattleBarrier`) | **Validated** — adopted by a second internal title |
-| Net transport (loopback), damage pipeline (`IDamageModifier`) | **Preview** — proven by tests and samples; not yet exercised by a shipping game. APIs may still move. |
+| Net transport (loopback) | **Preview** — proven by tests and samples; not yet exercised by a shipping game. APIs may still move. |
 
 ## What DEAL is (and isn't) good at today
 
@@ -86,8 +89,7 @@ Window → General → Test Runner → EditMode → Run All. No scene required.
 
 - Score-verification service (replay a match from seed + command log)
 - Remote transport driver + matchmaking companions for the net seam
-- Poker module split into its own assembly (`PHEval` dependency leaves core)
-- Sample-content slimming: legacy casino-flow content moves fully into samples
+- N-card pattern scoring promoted to the default path (3-card flush/straight-style play)
 
 ## License
 

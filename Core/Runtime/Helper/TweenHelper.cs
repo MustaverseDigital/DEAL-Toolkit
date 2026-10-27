@@ -105,17 +105,6 @@ namespace Mustaverse.DEAL
         }
 
         /// <summary>
-        /// Moves a chip to a specified chip holder.
-        /// </summary>
-        /// <param name="c">The chip to move.</param>
-        /// <param name="h">The chip holder to move the chip to.</param>
-        /// <param name="onComplete">An optional callback to invoke when the movement is complete.</param>
-        public virtual void BufferChipToHolder(Chip c, ChipHolder h, Action onComplete = null)
-        {
-            // Implement the tweening logic here
-        }
-
-        /// <summary>
         /// Moves a card to a specified deck slot.
         /// </summary>
         /// <param name="c">The card to move.</param>

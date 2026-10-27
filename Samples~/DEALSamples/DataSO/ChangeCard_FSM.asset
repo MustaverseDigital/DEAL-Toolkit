@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298e3a15e5004eb8965cadc533ec468d, type: 3}
+  m_Name: ChangeCard_FSM
+  m_EditorClassIdentifier: 
+  transitions:
+  - OriginState: {fileID: 11400000, guid: 07cbd34d4dee64cfc84e28e224828318, type: 2}
+    Conditions: []
+    TrueState: {fileID: 11400000, guid: 707f2851560cd4a4e9ca5ea3bffea826, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: 707f2851560cd4a4e9ca5ea3bffea826, type: 2}
+    Conditions: []
+    TrueState: {fileID: 0}
+    FalseState: {fileID: 0}

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491f0e744b324cf9976c1d1560a83f10, type: 3}
+  m_Name: ShowPlayer2Cards
+  m_EditorClassIdentifier: 
+  entryActions:
+  - {fileID: 11400000, guid: 854c14620bccb3e4da0ec185c0c91797, type: 2}
+  - {fileID: 11400000, guid: 43157446f8682d34884609ff347013ac, type: 2}
+  exitActions: []
+  updateActions: []

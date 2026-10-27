@@ -3,7 +3,8 @@
     "rootNamespace": "DEAL.Tests",
     "references": [
         "Mustaverse.DEAL.Runtime",
-        "Mustaverse.DEAL.Core"
+        "Mustaverse.DEAL.Core",
+        "Mustaverse.DEAL.Poker"
     ],
     "includePlatforms": [
         "Editor"
@@ -24,4 +25,3 @@
         "TestAssemblies"
     ]
 }
-

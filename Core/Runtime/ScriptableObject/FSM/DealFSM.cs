@@ -27,6 +27,71 @@ namespace Mustaverse.DEAL.FSM
 
         public bool WaitSystemLock = true;
 
+        private readonly TransitionHolds _transitionHolds = new();
+        private int _runtimeGeneration;
+
+        /// <summary>
+        /// Open registry for STATE_EVENT handling (replaces the old hardcoded switch).
+        /// Built-ins are registered lazily; games can add their own verbs — or override /
+        /// remove the legacy casino ones (SendBet / PlayerShowCard / BankerShowCard /
+        /// selectOrder) — without forking the engine. Handlers run on the FSM owner's
+        /// event thread with the same semantics the switch had.
+        /// </summary>
+        private Dictionary<string, Action<DealFSM, StateEventPayload>> _stateEventHandlers;
+
+        public void RegisterStateEventHandler(string eventKey, Action<DealFSM, StateEventPayload> handler)
+        {
+            EnsureBuiltInStateEventHandlers();
+            _stateEventHandlers[eventKey] = handler;
+        }
+
+        public bool UnregisterStateEventHandler(string eventKey)
+        {
+            EnsureBuiltInStateEventHandlers();
+            return _stateEventHandlers.Remove(eventKey);
+        }
+
+        private void EnsureBuiltInStateEventHandlers()
+        {
+            if (_stateEventHandlers != null) return;
+            _stateEventHandlers = new Dictionary<string, Action<DealFSM, StateEventPayload>>(StringComparer.Ordinal);
+
+            _stateEventHandlers["UnlockSystemLock"] = (fsm, payload) => fsm.WaitSystemLock = false;
+            _stateEventHandlers["ChangePlayer"] = (fsm, payload) =>
+                fsm.ChangePlayer(((TargetActorData)payload.data).actor);
+            _stateEventHandlers["EliminatePlayer"] = (fsm, payload) =>
+                fsm.EliminatePlayer(((TargetActorData)payload.data).actor);
+
+            // Legacy casino defaults — kept for existing games; new games may Unregister.
+            _stateEventHandlers["SendBet"] = (fsm, payload) =>
+            {
+                fsm.WaitSystemLock = false;
+                fsm.StopAllCoroutines();
+                NetworkEventSystem.BroadcastEvent(EventType.VIEW_EVENT, new BasePayload() { eventKey = "ResetBet" });
+                NetworkEventSystem.BroadcastEvent(EventType.VIEW_EVENT, new BasePayload() { eventKey = "SkipTimer" });
+            };
+            Action<DealFSM, StateEventPayload> showCard = (fsm, payload) =>
+            {
+                var cardSOJsonDataArray = (CardSOJsonData[])payload.data;
+                var cardTile = (BaseTile)DealEngine.Instance.table.SystemTileArray[0]; //TODO: ServerPayload specify which tile to generate in
+                cardTile.GenerateCards(cardSOJsonDataArray);
+                fsm.eventDictionary["showdown"] = true;
+                DealLogger.Log(LogCategory.FSM, "PlayerShowCard");
+            };
+            _stateEventHandlers["PlayerShowCard"] = showCard;
+            _stateEventHandlers["BankerShowCard"] = showCard;
+            _stateEventHandlers["selectOrder"] = (fsm, payload) =>
+            {
+                var seatChoices = (from avatar in DealEngine.Instance.AvatarList where avatar != fsm.CurrentAvatar && !avatar.IsEliminated select avatar.SeatId).ToList();
+                var chosenSeatId = seatChoices[(int)payload.data];
+                fsm.FixedPlayerOrderStack.Push(new ActionActorParams()
+                {
+                    type = ActionActor.SpecificPlayer,
+                    specificIndex = new int[] { chosenSeatId }
+                });
+            };
+        }
+
         // TODO: exceptions where wait target is not the current actor
         private bool _waitTurnLock;
         public bool WaitTurnLock
@@ -136,6 +201,56 @@ namespace Mustaverse.DEAL.FSM
             NetworkEventSystem.SetCustomProperty("CurrentPlayerIndex", _currentPlayerIndex);
         }
 
+        /// <summary>
+        /// Leaves the current state and enters <paramref name="state"/> without rebuilding the scene — e.g.
+        /// after networked peers agree to replay an unfinished round. Data the game keeps outside the FSM
+        /// (scores, rosters) survives; the FSM's own runtime state (events, locks, turn order, a pending card
+        /// choice, transition holds, timed locks) is reset first, so nothing from the abandoned state leaks
+        /// into the restarted one.
+        /// </summary>
+        /// <param name="state"> The state to enter. It need not be the machine's initial state. </param>
+        public void RestartFSMAt(ScriptableState state)
+        {
+            if (state == null) throw new ArgumentNullException(nameof(state));
+
+            var previous = _currentState;
+            previous?.OnExitState(this);
+            ResetRuntimeState();
+
+            _currentState = state;
+            _currentState.OnEnterState(this);
+            NetworkEventSystem.SetCustomProperty("CurrentPlayerIndex", _currentPlayerIndex);
+            DealLogger.Log(LogCategory.FSM, $"Restart from {(previous ? previous.name : "none")} at {_currentState.name}");
+            OnStateChanged?.Invoke(previous, _currentState);
+        }
+
+        /// <summary>
+        /// The single list of FSM-local runtime state that <see cref="RestartFSMAt"/> discards. A new
+        /// runtime field that must not survive a restart belongs here.
+        /// </summary>
+        private void ResetRuntimeState()
+        {
+            _runtimeGeneration++; // voids pending RequestTimedLock coroutines
+            _transitionHolds.Clear();
+            eventDictionary.Clear();
+            eventValueDictionary.Clear();
+            WaitSystemLock = true;
+            _waitTurnLock = false;
+            _waitTurnActor = null;
+            WaitDialogLock = false;
+            _currentPlayerIndex = 0;
+            _nextPlayerMultiplier = 1;
+            FixedPlayerOrderStack.Clear();
+            _cardChoice = default;
+            _cardChoiceBuffer?.Clear();
+            _cardChoiceActor = null;
+            _cardChoiceDeck = null;
+            _aiCardChoiceCombinations = null;
+            _aiPickIndex = 0;
+            _lastExecutedCards ??= new List<BaseCard>();
+            _lastExecutedCards.Clear();
+        }
+
         private void Update()
         {
             if (!_currentState)
@@ -146,6 +261,8 @@ namespace Mustaverse.DEAL.FSM
 
         private void LateUpdate()
         {
+            _transitionHolds.Tick(Time.unscaledDeltaTime);
+
             if (!_currentState)
                 return;
 
@@ -440,22 +557,6 @@ namespace Mustaverse.DEAL.FSM
         }
 
         /// <summary>
-        /// Get the chip holder of the player by given actor and actor parameters <para/>
-        /// </summary>
-        /// <param name="actorParams"> Parameters for ActionActor </param>
-        /// <returns> The chip holder of the player </returns>
-        public ChipHolder[] GetActorChipHolder(ActionActorParams actorParams)
-        {
-            var decks = GetActorDeck(actorParams);
-            var chipHolders = new List<ChipHolder>();
-            foreach (var deck in decks)
-            {
-                chipHolders.Add(deck.AttachedChipHolder);
-            }
-            return chipHolders.ToArray();
-        }
-
-        /// <summary>
         /// Get the card holder of the player by given unique id
         /// </summary>
         /// <param name="id"> The unique id of the player </param>
@@ -645,21 +746,41 @@ namespace Mustaverse.DEAL.FSM
         public void RequestTimedLock(float time)
         {
             WaitSystemLock = true;
-            print("WaitAndPrint start " + Time.time);
-            StartCoroutine(WaitLock(time));
+            DealLogger.Log(LogCategory.FSM, $"Timed system lock for {time}s");
+            StartCoroutine(WaitLock(time, _runtimeGeneration));
         }
 
         /// <summary>
         /// Coroutine to wait for a certain amount of time before unlocking the system
         /// </summary>
         /// <param name="waitTime"> The time to wait, in seconds </param>
+        /// <param name="generation"> The runtime generation the lock was requested in; a <see cref="RestartFSMAt"/> in between voids it </param>
         /// <returns> The coroutine </returns>
-        private IEnumerator WaitLock(float waitTime)
+        private IEnumerator WaitLock(float waitTime, int generation)
         {
             yield return new WaitForSeconds(waitTime);
-            print("WaitAndPrint " + Time.time);
+            if (generation != _runtimeGeneration) yield break;
+            DealLogger.Log(LogCategory.FSM, "Timed system lock released");
             WaitSystemLock = false;
         }
+
+        /// <summary>
+        /// Blocks state transitions for <paramref name="seconds"/> — e.g. so a verdict caption gets its full
+        /// reading time before the next state takes over. The state machine treats an open hold like a
+        /// running tween: no transition is evaluated until every hold has closed.
+        /// </summary>
+        /// <param name="seconds"> Hold length, measured on <paramref name="deltaTime"/> </param>
+        /// <param name="deltaTime"> Per-frame clock; null uses <c>Time.unscaledDeltaTime</c>, so pausing via
+        /// <c>Time.timeScale</c> neither shortens nor freezes the hold. Pass a game-owned pause clock to freeze it. </param>
+        public void HoldTransitions(float seconds, Func<float> deltaTime = null)
+        {
+            _transitionHolds.Add(seconds, deltaTime);
+        }
+
+        /// <summary>
+        /// True while a <see cref="HoldTransitions"/> window is open.
+        /// </summary>
+        public bool IsHoldingTransitions => _transitionHolds.IsHolding;
 
         /// <summary>
         /// Execute the card transfer based on the card choice rule <para/>
@@ -996,61 +1117,14 @@ namespace Mustaverse.DEAL.FSM
                                 }
                             }
 
-                            switch (stateEventPayload.eventKey)
-                            {
-                                case "SendBet":
-                                    {
-                                        WaitSystemLock = false;
-                                        StopAllCoroutines();
-                                        NetworkEventSystem.BroadcastEvent(EventType.VIEW_EVENT, new BasePayload()
-                                        {
-                                            eventKey = "ResetBet"
-                                        });
-                                        NetworkEventSystem.BroadcastEvent(EventType.VIEW_EVENT, new BasePayload()
-                                        {
-                                            eventKey = "SkipTimer"
-                                        });
-                                        break;
-                                    }
-                                case "PlayerShowCard":
-                                case "BankerShowCard":
-                                    {
-                                        var cardSOJsonDataArray = (CardSOJsonData[])stateEventPayload.data;
-                                        var cardTile = (BaseTile)DealEngine.Instance.table.SystemTileArray[0]; //TODO: ServerPayload specify which tile to generate in
+                            EnsureBuiltInStateEventHandlers();
 
-                                        cardTile.GenerateCards(cardSOJsonDataArray);
-                                        eventDictionary["showdown"] = true;
-                                        DealLogger.Log(LogCategory.FSM, "PlayerShowCard");
-                                        break;
-                                    }
-                                case "ChangePlayer":
-                                    {
-                                        var actorData = (TargetActorData)stateEventPayload.data;
-                                        ChangePlayer(actorData.actor);
-                                        break;
-                                    }
-                                case "EliminatePlayer":
-                                    {
-                                        var actorData = (TargetActorData)stateEventPayload.data;
-                                        EliminatePlayer(actorData.actor);
-                                        break;
-                                    }
-                                case "selectOrder":
-                                    {
-                                        var seatChoices = (from avatar in DealEngine.Instance.AvatarList where avatar != CurrentAvatar && !avatar.IsEliminated select avatar.SeatId).ToList();
-                                        var chosenSeatId = seatChoices[(int)stateEventPayload.data];
-                                        FixedPlayerOrderStack.Push(new ActionActorParams()
-                                        {
-                                            type = ActionActor.SpecificPlayer,
-                                            specificIndex = new int[] { chosenSeatId }
-                                        });
-                                        break;
-                                    }
-                                case "UnlockSystemLock":
-                                    {
-                                        WaitSystemLock = false;
-                                        break;
-                                    }
+                            if (_stateEventHandlers.TryGetValue(stateEventPayload.eventKey, out var stateEventHandler))
+
+                            {
+
+                                stateEventHandler(this, stateEventPayload);
+
                             }
                         }
                         else

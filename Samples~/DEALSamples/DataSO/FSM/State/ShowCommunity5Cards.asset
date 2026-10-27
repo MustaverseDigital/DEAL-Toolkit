@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491f0e744b324cf9976c1d1560a83f10, type: 3}
+  m_Name: ShowCommunity5Cards
+  m_EditorClassIdentifier: 
+  entryActions:
+  - {fileID: 11400000, guid: 6578ccee848024361bc3266c8b250d23, type: 2}
+  - {fileID: 11400000, guid: ae169e0c230613546b49cf5915df2c3a, type: 2}
+  - {fileID: 11400000, guid: 5bf463d57fafc4771b9906c1bb2063ba, type: 2}
+  exitActions: []
+  updateActions: []

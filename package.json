@@ -1,6 +1,6 @@
 {
   "name": "mustaverse.studio.deal",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "displayName": "DEAL",
   "description": "A data-driven Unity card-game framework. Game flow is a ScriptableObject-driven state machine; cards are data assets composed from condition + effect traits (zero code per card); scoring runs through a Base x Multiplier pipeline with statuses, seeded RNG, and a headless EditMode test harness. Built and shipped by Mustaverse; powers the card game Aurayale.",
   "unity": "2021.3",

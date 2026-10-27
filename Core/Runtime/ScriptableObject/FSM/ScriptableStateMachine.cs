@@ -18,24 +18,24 @@ namespace Mustaverse.DEAL.FSM
             foreach (var transition in transitions)
             {
                 if (transition.OriginState != currentState) continue;
-                // Test locking transition whenever there's existing locks (tweens etc.)
-                if (HasExistingLocks()) return null;
+                // Test locking transition whenever there's existing locks (tweens, transition holds etc.)
+                if (HasExistingLocks(smc)) return null;
                 if (transition.Conditions == null || transition.Conditions.Length == 0)
                 {
-                    return HasExistingLocks() ? transition.FalseState : transition.TrueState;
+                    return HasExistingLocks(smc) ? transition.FalseState : transition.TrueState;
                 }
 
-                if (HasExistingLocks() || transition.Conditions.Any(condition => condition != null && !condition.Verify(smc)))
+                if (HasExistingLocks(smc) || transition.Conditions.Any(condition => condition != null && !condition.Verify(smc)))
                     return transition.FalseState;
                 else
                     return transition.TrueState;
             }
             return null;
         }
-        
-        private bool HasExistingLocks()
+
+        private bool HasExistingLocks(DealFSM smc)
         {
-            return TweenHelper.Instance.CheckRunning();
+            return TweenHelper.Instance.CheckRunning() || (smc != null && smc.IsHoldingTransitions);
         }
     }
 }
