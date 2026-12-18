@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7701970719f77b4999b5e9d86cfbe9d, type: 3}
+  m_Name: Player_BetsEverything
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.Action.PlaceBetAction
+  bettor:
+    type: 1
+    specificIndex: 
+    indexOffset: 0
+    subDeckIndex: 0
+  chipsProperty: Chips
+  pot:
+    type: 6
+    specificIndex: 01000000
+    indexOffset: 0
+    subDeckIndex: 0
+  potProperty: Pot
+  betProperty: Bet
+  amount: 3
+  fixedAmount: 10
+  amountFrom:
+    type: 1
+    specificIndex: 
+    indexOffset: 0
+    subDeckIndex: 0
+  amountProperty: 
+  matchAgainst:
+    type: 1
+    specificIndex: 
+    indexOffset: 0
+    subDeckIndex: 0

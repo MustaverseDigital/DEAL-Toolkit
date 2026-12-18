@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491f0e744b324cf9976c1d1560a83f10, type: 3}
+  m_Name: Setup
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.ScriptableState
+  entryActions:
+  - {fileID: 11400000, guid: 01648655e143d4f4fa30ccbc69426007, type: 2}
+  - {fileID: 11400000, guid: 071ea40fb465a824f8f42f594d2d546a, type: 2}
+  - {fileID: 11400000, guid: 01648655e143d4f4fa30ccbc69426007, type: 2}
+  - {fileID: 11400000, guid: aabfb6c9b24675d44b4395a43792248d, type: 2}
+  - {fileID: 11400000, guid: 01648655e143d4f4fa30ccbc69426007, type: 2}
+  - {fileID: 11400000, guid: 8ae04127181ac644e8a0427ab1370d93, type: 2}
+  - {fileID: 11400000, guid: 01648655e143d4f4fa30ccbc69426007, type: 2}
+  - {fileID: 11400000, guid: 6c97de114784adc4eb7545f1b0b98ac2, type: 2}
+  - {fileID: 11400000, guid: 7075f8162b550c7489bf95ffe112ee8d, type: 2}
+  - {fileID: 11400000, guid: 153236fbebdc2634d9918283e90b80ea, type: 2}
+  - {fileID: 11400000, guid: 2b6a65716e3b05a4486d7faff478ec02, type: 2}
+  - {fileID: 11400000, guid: cf95b3fad9ba6bd4ba7a910f65e21b5b, type: 2}
+  exitActions: []
+  updateActions: []

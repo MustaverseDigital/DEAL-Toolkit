@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8a037b09c66f4c918be4ceb0e42f491, type: 3}
+  m_Name: Board_BackToTheDeck
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.Action.RecycleToTileAction
+  sourceDeckParams:
+    type: 6
+    specificIndex: 00000000
+    indexOffset: 0
+    subDeckIndex: 0
+  targetTileIndex: 0
+  shuffleAfterRecycle: 1
+  keepNewest: 0

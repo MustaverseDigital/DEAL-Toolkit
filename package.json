@@ -1,16 +1,17 @@
 {
   "name": "mustaverse.studio.deal",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "displayName": "DEAL",
   "description": "A data-driven Unity card-game framework. Game flow is a ScriptableObject-driven state machine; cards are data assets composed from condition + effect traits (zero code per card); scoring runs through a Base x Multiplier pipeline with statuses, seeded RNG, and a headless EditMode test harness. Built and shipped by Mustaverse; powers the card game Aurayale.",
   "unity": "2021.3",
   "dependencies": {
-    "com.unity.textmeshpro": "3.0.6"
+    "com.unity.textmeshpro": "3.0.6",
+    "com.unity.inputsystem": "1.11.2"
   },
   "samples": [
     {
       "displayName": "DEAL Samples",
-      "description": "Sample scenes (CardChange, HighCard, PatternEval) with example data and scripts.",
+      "description": "Three whole games (Crazy Eights, Blackjack, Texas Hold'em), three small scenes (HighCard, CardChange, PatternEval) and the shared poker cards and flow pieces they use (LegacyCasino). Each sample folder has a README.",
       "path": "Samples~/DEALSamples"
     }
   ],

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491f0e744b324cf9976c1d1560a83f10, type: 3}
+  m_Name: DrawTwo
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.ScriptableState
+  entryActions:
+  - {fileID: 11400000, guid: 576d0ff6c7d53d84a9be6a8e9efca95b, type: 2}
+  - {fileID: 11400000, guid: 104fb32b652d3b248bc2420e6d98ac95, type: 2}
+  - {fileID: 11400000, guid: e8e7594f249dab042bd88ce00ef249a3, type: 2}
+  exitActions: []
+  updateActions: []

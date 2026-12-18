@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Mustaverse.DEAL.FSM;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace Mustaverse.DEAL.Tests
@@ -160,6 +162,62 @@ namespace Mustaverse.DEAL.Tests
             GetField<TransitionHolds>(fsm, "_transitionHolds").Tick(0f);
             Assert.IsFalse(fsm.IsHoldingTransitions);
             Assert.AreSame(b, machine.CheckTransitions(fsm, a), "transition resumes once the hold closes");
+        }
+
+        // ── A transition whose condition is missing ────────────────────────────────
+
+        private sealed class AlwaysTrue : ScriptableCondition
+        {
+            public override bool Verify(DealFSM smc) => true;
+        }
+
+        private ScriptableStateMachine NewMachine(ScriptableState from, ScriptableCondition[] conditions, ScriptableState to)
+        {
+            var machine = Spawn(ScriptableObject.CreateInstance<ScriptableStateMachine>());
+            machine.name = "Flow";
+            SetField(machine, "transitions", new List<StateTransition>
+            {
+                new StateTransition { OriginState = from, Conditions = conditions, TrueState = to, FalseState = null },
+            });
+            return machine;
+        }
+
+        [Test]
+        public void AnEmptyConditionSlot_IsReportedOnce_NamingTheState_AndStillSkipped()
+        {
+            var a = NewState("Deal");
+            var b = NewState("Play");
+            var machine = NewMachine(a, new ScriptableCondition[] { null }, b);
+            var fsm = NewFsm();
+
+            LogAssert.Expect(LogType.Error, new Regex("Flow \"Flow\".*out of state \"Deal\" is missing"));
+            for (var frame = 0; frame < 5; frame++)
+                Assert.AreSame(b, machine.CheckTransitions(fsm, a), "unchanged: the empty slot is skipped, as before");
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void AConditionWhoseAssetWasDeleted_IsReportedToo()
+        {
+            var a = NewState("Deal");
+            var b = NewState("Play");
+            var deleted = ScriptableObject.CreateInstance<AlwaysTrue>();
+            Object.DestroyImmediate(deleted);
+            var machine = NewMachine(a, new ScriptableCondition[] { deleted }, b);
+
+            LogAssert.Expect(LogType.Error, new Regex("out of state \"Deal\" is missing"));
+            machine.CheckTransitions(NewFsm(), a);
+        }
+
+        [Test]
+        public void AnEmptyConditionList_IsNotAMistake_AndIsNotReported()
+        {
+            var a = NewState("Deal");
+            var b = NewState("Play");
+            var machine = NewMachine(a, Array.Empty<ScriptableCondition>(), b);
+
+            Assert.AreSame(b, machine.CheckTransitions(NewFsm(), a));
+            LogAssert.NoUnexpectedReceived();
         }
 
         // ── DealFSM.RestartFSMAt ───────────────────────────────────────────────────

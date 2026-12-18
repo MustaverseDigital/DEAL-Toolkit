@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491f0e744b324cf9976c1d1560a83f10, type: 3}
+  m_Name: Cleanup
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.ScriptableState
+  entryActions:
+  - {fileID: 11400000, guid: 7cdbb86eae454bc46b9453f7e4e98514, type: 2}
+  - {fileID: 11400000, guid: 028d14282b53338458356d9c21a45917, type: 2}
+  - {fileID: 11400000, guid: 5a2a850f8ae67dc418889cf59914d7a5, type: 2}
+  - {fileID: 11400000, guid: a8beaecf7b9af4945ae0711d3e58246b, type: 2}
+  - {fileID: 11400000, guid: c867baa7e3306dd42957262527e4a66b, type: 2}
+  exitActions: []
+  updateActions: []

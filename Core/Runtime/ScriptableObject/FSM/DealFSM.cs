@@ -6,8 +6,8 @@ using System.Linq;
 using Mustaverse.DEAL.Dialog;
 using Mustaverse.DEAL.Event;
 using Mustaverse.DEAL.UI;
+using Mustaverse.DEAL.Utility;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace Mustaverse.DEAL.FSM
 {
@@ -61,6 +61,8 @@ namespace Mustaverse.DEAL.FSM
                 fsm.ChangePlayer(((TargetActorData)payload.data).actor);
             _stateEventHandlers["EliminatePlayer"] = (fsm, payload) =>
                 fsm.EliminatePlayer(((TargetActorData)payload.data).actor);
+            _stateEventHandlers["ReversePlayerOrder"] = (fsm, payload) =>
+                fsm.SetPlayerOrder(OrderType.Reverse, null);
 
             // Legacy casino defaults — kept for existing games; new games may Unregister.
             _stateEventHandlers["SendBet"] = (fsm, payload) =>
@@ -168,6 +170,7 @@ namespace Mustaverse.DEAL.FSM
         {
             NetworkEventSystem.DetachListener(EventType.STATE_EVENT, this);
             NetworkEventSystem.DetachListener(EventType.ACTION_EVENT, this);
+            if (_currentState) DealNotices.RaiseFlowStopped(this);
         }
 
         /// <summary>
@@ -181,10 +184,12 @@ namespace Mustaverse.DEAL.FSM
                 DealLogger.LogError(LogCategory.FSM, $"{DealEngine.Instance.GlobalInfoSO.StateMachine.name} StateMachine cannot be initialized with empty initial state!");
             }
 
-            _currentState = DealEngine.Instance.GlobalInfoSO.StateMachine.InitialState;
-            _currentState.OnEnterState(this);
-
+            // Before entering the first state: its entry actions may already move cards.
             _lastExecutedCards = new List<BaseCard>();
+
+            _currentState = DealEngine.Instance.GlobalInfoSO.StateMachine.InitialState;
+            DealNotices.RaiseFlowStarted(this);
+            _currentState.OnEnterState(this);
 
             NetworkEventSystem.SetCustomProperty("CurrentPlayerIndex", _currentPlayerIndex);
         }
@@ -194,11 +199,13 @@ namespace Mustaverse.DEAL.FSM
         /// </summary>
         public void TerminateFSM()
         {
+            var wasRunning = _currentState != null;
             _currentState = null;
             _lastExecutedCards = null;
             _currentPlayerIndex = 0;
 
             NetworkEventSystem.SetCustomProperty("CurrentPlayerIndex", _currentPlayerIndex);
+            if (wasRunning) DealNotices.RaiseFlowStopped(this);
         }
 
         /// <summary>
@@ -267,9 +274,10 @@ namespace Mustaverse.DEAL.FSM
                 return;
 
             // Check Transitions
-            var nextState = DealEngine.Instance.GlobalInfoSO.StateMachine.CheckTransitions(this, _currentState);
+            var nextState = DealEngine.Instance.GlobalInfoSO.StateMachine.CheckTransitions(this, _currentState, out var decision);
             if (nextState != null)
             {
+                DealNotices.RaiseTransition(decision);
                 _currentState.OnExitState(this);
                 var prevState = _currentState;
                 _currentState = nextState;
@@ -288,6 +296,24 @@ namespace Mustaverse.DEAL.FSM
             var newPlayerIndex = GetPlayerActorIndex(newPlayerActor);
             _currentPlayerIndex = newPlayerIndex;
             NetworkEventSystem.SetCustomProperty("CurrentPlayerIndex", _currentPlayerIndex);
+            RefreshHandFaces();
+        }
+
+        /// <summary>
+        /// Redraws every seat's hand for this screen. Needed when whose hand is shown depends on whose
+        /// turn it is (<see cref="LocalHandVisibility.CurrentPlayerOnly"/>).
+        /// </summary>
+        public void RefreshHandFaces()
+        {
+            var engine = DealEngine.Instance;
+            if (engine == null || engine.PlayerDeckArray == null || engine.GlobalInfoSO == null) return;
+            if (engine.GlobalInfoSO.LocalHands != LocalHandVisibility.CurrentPlayerOnly) return;
+            foreach (var seat in engine.PlayerDeckArray)
+            {
+                if (seat == null) continue;
+                foreach (var pile in seat)
+                    if (pile != null) pile.RefreshFaces();
+            }
         }
 
         /// <summary>
@@ -339,29 +365,11 @@ namespace Mustaverse.DEAL.FSM
             {
                 case ActionActor.NextPlayer:
                     {
-                        var targetId = _currentPlayerIndex + indexOffset * _nextPlayerMultiplier;
-                        if (targetId >= DealEngine.Instance.PlayerDeckArray.Length)
-                        {
-                            targetId = 0;
-                        }
-                        else if (targetId < 0)
-                        {
-                            targetId = DealEngine.Instance.PlayerDeckArray.Length - 1;
-                        }
-                        return targetId;
+                        return RelativeSeat(indexOffset);
                     }
                 case ActionActor.LastPlayer:
                     {
-                        var targetId = _currentPlayerIndex - indexOffset * _nextPlayerMultiplier;
-                        if (targetId >= DealEngine.Instance.PlayerDeckArray.Length)
-                        {
-                            targetId = 0;
-                        }
-                        else if (targetId < 0)
-                        {
-                            targetId = DealEngine.Instance.PlayerDeckArray.Length - 1;
-                        }
-                        return targetId;
+                        return RelativeSeat(-indexOffset);
                     }
                 case ActionActor.SpecificPlayer:
                     {
@@ -372,6 +380,21 @@ namespace Mustaverse.DEAL.FSM
             }
         }
         
+        /// <summary>
+        /// Seats form a ring: stepping past either end continues from the other, however many seats
+        /// the step covers (an offset of 2 skips one player and still lands on the right seat).
+        /// </summary>
+        public static int WrapSeat(int seat, int seatCount) =>
+            seatCount <= 0 ? 0 : ((seat % seatCount) + seatCount) % seatCount;
+
+        /// <summary>
+        /// The seat a number of steps away from the current player, in the direction turns are passing.
+        /// "Next player" and "previous player" resolve through here whether a block asks for the seat, the
+        /// player or the player's pile, so the three always agree — also after the direction was reversed.
+        /// </summary>
+        private int RelativeSeat(int steps) =>
+            WrapSeat(_currentPlayerIndex + steps * _nextPlayerMultiplier, DealEngine.Instance.PlayerDeckArray.Length);
+
         public int GetPlayerActorIndex(ActionActorParams actorParams)
         {
             return GetPlayerActorIndex(actorParams.type,
@@ -425,22 +448,11 @@ namespace Mustaverse.DEAL.FSM
                     }
                 case ActionActor.NextPlayer:
                     {
-                        var targetId = _currentPlayerIndex + indexOffset;
-                        if (targetId >= DealEngine.Instance.PlayerDeckArray.Length)
-                        {
-                            targetId = 0;
-                        }
-
-                        return new CardHolder[] { DealEngine.Instance.PlayerDeckArray[targetId][subDeckIndex] };
+                        return new CardHolder[] { DealEngine.Instance.PlayerDeckArray[RelativeSeat(indexOffset)][subDeckIndex] };
                     }
                 case ActionActor.LastPlayer:
                     {
-                        var targetId = _currentPlayerIndex - indexOffset;
-                        if (targetId < 0)
-                        {
-                            targetId = DealEngine.Instance.PlayerDeckArray.Length - 1;
-                        }
-                        return new CardHolder[] { DealEngine.Instance.PlayerDeckArray[targetId][subDeckIndex] };
+                        return new CardHolder[] { DealEngine.Instance.PlayerDeckArray[RelativeSeat(-indexOffset)][subDeckIndex] };
                     }
                 case ActionActor.SpecificPlayer:
                     {
@@ -589,22 +601,11 @@ namespace Mustaverse.DEAL.FSM
                     }
                 case ActionActor.NextPlayer:
                     {
-                        var targetId = _currentPlayerIndex + indexOffset;
-                        if (targetId >= DealEngine.Instance.PlayerDeckArray.Length)
-                        {
-                            targetId = 0;
-                        }
-
-                        return DealEngine.Instance.AvatarList[targetId];
+                        return DealEngine.Instance.AvatarList[RelativeSeat(indexOffset)];
                     }
                 case ActionActor.LastPlayer:
                     {
-                        var targetId = _currentPlayerIndex - indexOffset;
-                        if (targetId < 0)
-                        {
-                            targetId = DealEngine.Instance.PlayerDeckArray.Length - 1;
-                        }
-                        return DealEngine.Instance.AvatarList[targetId];
+                        return DealEngine.Instance.AvatarList[RelativeSeat(-indexOffset)];
                     }
                 case ActionActor.SpecificPlayer:
                     {
@@ -1041,7 +1042,7 @@ namespace Mustaverse.DEAL.FSM
 
                                 if (CurrentAvatar.IsAI)
                                 {
-                                    var chosenSeatId = seatChoices[Random.Range(0, seatChoices.Count)];
+                                    var chosenSeatId = seatChoices[RNGProvider.Range(0, seatChoices.Count)];
                                     FixedPlayerOrderStack.Push(
                                         new ActionActorParams()
                                         {

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2233af85a2970d469e0cd18a1ad6ebd, type: 3}
+  m_Name: DealerHas17OrMore
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.Condition.ScoreMatchesNumberCondition
+  ruleSets:
+  - rules:
+    - subjects:
+        type: 6
+        specificIndex: 00000000
+        indexOffset: 0
+        subDeckIndex: 0
+      subjectCheckScale: 1
+      subjectCounter: {fileID: 11400000, guid: c665b8695176c6e469ebce5a10500d8e, type: 2}
+      subjectCounterParams: 
+      compareType: 3
+      matchScore: 17

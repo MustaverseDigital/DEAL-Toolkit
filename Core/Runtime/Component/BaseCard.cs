@@ -149,7 +149,16 @@ namespace Mustaverse.DEAL
         /// </summary>
         protected virtual void OnModelSelectionChanged(bool isSelected)
         {
-            // Subclasses like GemCard can override to sync visual state
+            // A game's card subclass can override to sync visual state
+        }
+
+        /// <summary>
+        /// Called by the table when this card's click-to-target ability has just been applied to its
+        /// targets (for example after it changed another card's suit or number). The base card does
+        /// nothing; a game overrides it to consume the card, grey it out, play feedback, and so on.
+        /// </summary>
+        public virtual void MarkAsUsed()
+        {
         }
 
         /// <summary>
@@ -213,16 +222,12 @@ namespace Mustaverse.DEAL
         {
             Model.SetPicked(false);
             Destination = null;
+            // Round reset also ends any pending exclusive-effect choice.
+            ModifierChoiceRegistry.ClearChoice(this);
 
             // Traits are now managed by CardModel, reinitialize them
-            Model.Traits.Clear();
-            if (Model.CardData?.Traits?.props != null)
-            {
-                foreach (var trait in Model.CardData.Traits.props)
-                {
-                    Model.Traits.Add((Trait)trait.traitInfo.BaseValue);
-                }
-            }
+            // (CardSO traits first, then this battle's rolled affixes).
+            Model.RebuildTraits();
 
             _scoreActivate = true;
             _scoreChoice = 0;
@@ -275,6 +280,27 @@ namespace Mustaverse.DEAL
                 if (trait is ModifierTrait modifierTrait && modifierTrait.Type == ModifierType.ApplyOnClick)
                 {
                     baseTable = DealEngine.Instance.Table;
+
+                    // Gameplay-v2 dual-effect cards: an exclusive-group ApplyOnClick trait needs
+                    // the player's transmute-or-bonus decision BEFORE targeting starts. Route the
+                    // first click to the game-layer popup; its callback records the choice and
+                    // re-drives selection. Skipped when a choice already exists this play.
+                    if (!string.IsNullOrEmpty(modifierTrait.ExclusiveChoiceGroup)
+                        && ModifierChoiceRegistry.GetChoice(this, modifierTrait.ExclusiveChoiceGroup) == null
+                        && BaseTable.ExclusiveChoiceHandler != null
+                        && baseTable != null && !baseTable.IsModifierTraitSelectionActive)
+                    {
+                        BaseTable.ExclusiveChoiceHandler.Invoke(this, modifierTrait);
+                        return true; // click consumed by the choice popup
+                    }
+
+                    // With a recorded choice, only the chosen alternative may act on click;
+                    // a bonus-chosen card falls through to plain pick/unpick.
+                    if (!ModifierChoiceRegistry.ShouldApply(this, modifierTrait))
+                    {
+                        continue;
+                    }
+
                     if (baseTable != null)
                     {
                         bool wasInSelectionMode = baseTable.IsModifierTraitSelectionActive;
@@ -309,6 +335,12 @@ namespace Mustaverse.DEAL
         {
             var picked = Owner.OnCardSelected(this);
             Model.SetPicked(picked);
+            // Deselecting ends this "play" — forget the exclusive-effect choice so the
+            // next click re-offers the transmute/bonus decision (per-play semantics).
+            if (!picked)
+            {
+                ModifierChoiceRegistry.ClearChoice(this);
+            }
             Owner.OnRefreshData();
         }
 
@@ -412,6 +444,15 @@ namespace Mustaverse.DEAL
         /// Whether this card's data is currently hidden (replaced with HiddenCardSO).
         /// </summary>
         public bool IsHidden => HiddenCardSO.IsHidden(Model.CardData);
+
+        /// <summary>
+        /// Whether this screen should draw the card's back: its data is hidden from this device, or the
+        /// pile it lies in is a hand this screen does not show (see <see cref="CardHolder.ShowsFaceOnThisScreen"/>).
+        /// </summary>
+        public bool IsFaceDown => IsHidden || (Owner != null && !Owner.ShowsFaceOnThisScreen);
+
+        /// <summary> Redraw the face or the back, without touching the card's play state. Views override it. </summary>
+        public virtual void RefreshFace() { }
 
         /// <summary>
         /// 改變牌的數據（可改變花色、數字等屬性）

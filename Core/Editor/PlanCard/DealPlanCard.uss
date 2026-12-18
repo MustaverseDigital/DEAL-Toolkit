@@ -1,0 +1,124 @@
+/* DealPlanCard — the build plan card. Colours come only from theme variables (DealTheme_*.uss);
+   everything else reuses DealComponents. Laid out to work down to a 420 px wide window. */
+
+.deal-plan__summary {
+    margin-bottom: 10px;
+}
+.deal-plan__line {
+    margin-bottom: 8px;
+}
+.deal-plan__path {
+    white-space: normal;
+}
+.deal-plan__output {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 2px;
+}
+.deal-plan__output-field {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 120px;
+    margin: 0 8px 0 0;
+}
+
+/* the four numbers */
+.deal-plan__facts {
+    margin: 4px 0 12px 0;
+    padding: 8px 10px 2px 10px;
+    background-color: var(--deal-raised);
+    border-left-width: var(--deal-border-strong);
+    border-left-color: var(--deal-accent);
+}
+.deal-plan__fact {
+    margin-bottom: 6px;
+    -unity-font-style: bold;
+}
+.deal-plan__fact--changes {
+    color: var(--deal-problem);
+}
+.deal-plan__fact--paid {
+    color: var(--deal-paid);
+}
+
+.deal-plan__why--blocked {
+    color: var(--deal-problem);
+}
+
+/* items: files that change are marked in the problem colour */
+.deal-plan__item-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+.deal-plan__item-head > * {
+    margin: 0 8px 0 0;
+}
+.deal-plan__item-id {
+    -unity-font-style: bold;
+    flex-grow: 0;
+}
+.deal-plan__item--changes {
+    border-left-color: var(--deal-problem);
+}
+.deal-plan__item--changes.deal-list-row--selected {
+    border-left-color: var(--deal-problem);
+}
+.deal-plan__item-open > * {
+    margin-bottom: 0;
+}
+.deal-plan__item-body {
+    margin: 2px 0 8px 14px;
+    padding: 6px 0 2px 10px;
+    border-left-width: var(--deal-border);
+    border-left-color: var(--deal-line);
+}
+.deal-plan__item-body > * {
+    margin-bottom: 6px;
+}
+.deal-plan__field {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+}
+.deal-plan__field > .deal-text--secondary {
+    width: 40%;
+    min-width: 120px;
+    flex-shrink: 0;
+    margin-right: 8px;
+}
+.deal-plan__field-value {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 120px;
+}
+.deal-plan__field-value > * {
+    margin-right: 6px;
+}
+.deal-plan__before {
+    color: var(--deal-text-2);
+}
+.deal-plan__after {
+    color: var(--deal-problem);
+    -unity-font-style: bold;
+}
+
+/* progress lines: a box of its own height, so the way back stays in view */
+.deal-plan__lines-scroll {
+    max-height: 240px;
+    border-top-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-top-color: var(--deal-line);
+    border-bottom-color: var(--deal-line);
+}
+.deal-plan__line-row--file:hover {
+    background-color: var(--deal-raised);
+}
+.deal-plan__lines > .deal-list-row > .deal-list-row__number {
+    width: 30px;
+}

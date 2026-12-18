@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using UnityEngine;
 
 namespace Mustaverse.DEAL.FSM.Action
@@ -7,11 +8,16 @@ namespace Mustaverse.DEAL.FSM.Action
     /// Cards are moved as CardSO references (old instances destroyed, fresh instances on next draw).
     /// </summary>
     [CreateAssetMenu(fileName = "RecycleToTileAction", menuName = "DEAL/FSM/Action/Deck/Recycle To Tile")]
+    [DealBlock(DealBlockIntent.MoveAndDiscard,
+        "Returns the cards of the chosen piles to a card source so they can be drawn again, optionally reshuffling it and leaving the newest cards where they are.",
+        "把指定牌堆的牌收回牌源，之後可以再抽到；可選擇收回後重新洗牌，也可以把最新的幾張留在原地。")]
     public class RecycleToTileAction : ScriptableAction
     {
         [SerializeField] private ActionActorParams sourceDeckParams;
         [SerializeField] private int targetTileIndex;
         [SerializeField] private bool shuffleAfterRecycle = true;
+        [Tooltip("How many of the newest cards stay on each pile. 1 keeps the top card of a discard pile in play.")]
+        [SerializeField] private int keepNewest;
 
         public override void Execute(DealFSM smc)
         {
@@ -30,15 +36,11 @@ namespace Mustaverse.DEAL.FSM.Action
             {
                 if (deck is BaseDeck baseDeck && baseDeck.DebugVisibleCardPool != null)
                 {
-                    foreach (var card in baseDeck.DebugVisibleCardPool)
+                    foreach (var card in baseDeck.RecycleOldest(keepNewest))
                     {
-                        if (card?.CardSO != null && !HiddenCardSO.IsHidden(card.CardSO))
-                        {
-                            tile.AddCard(card.CardSO);
-                            recycledCount++;
-                        }
+                        tile.AddCard(card);
+                        recycledCount++;
                     }
-                    baseDeck.ClearPool();
                 }
             }
 

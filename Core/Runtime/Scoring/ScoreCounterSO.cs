@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using System;
 using UnityEngine;
 
@@ -13,8 +14,11 @@ namespace Mustaverse.DEAL.Scoring
     /// DEAL idiom, consistent with SystemPropertyProviderSO); the runtime command/damage seams use
     /// registries instead because they carry runtime data, not designer choices.
     /// </summary>
-    public abstract class ScoreCounterSO : ScriptableObject
+    public abstract class ScoreCounterSO : ScriptableObject, IDealBlock
     {
+        /// <summary>What this asset does as configured, in plain language. Override to read better than the generic sentence.</summary>
+        public virtual string Describe() => DealBlockDescriber.Generic(this);
+
         /// <summary>Reduce the cards to a score.</summary>
         /// <param name="cards">The cards to score (never null when called via <see cref="Evaluate"/>).</param>
         /// <param name="counterParams">Optional integer parameters a counter may use (e.g. a base value to subtract from).</param>

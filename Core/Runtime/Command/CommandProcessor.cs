@@ -14,7 +14,7 @@ namespace Mustaverse.DEAL.Command
     ///   CommandProcessor.Instance.Execute(command);
     ///   CommandProcessor.Instance.ExecuteAll(commands);
     /// </summary>
-    public class CommandProcessor : MonoBehaviour
+    public partial class CommandProcessor : MonoBehaviour
     {
         private static CommandProcessor _instance;
         public static CommandProcessor Instance
@@ -143,6 +143,27 @@ namespace Mustaverse.DEAL.Command
                 $"CommandProcessor: no handler registered for command type '{cmd.Type}'");
         }
 
+        // ── Property floors ──────────────────────────────────────────────
+        // Per-property minimum values enforced on every ModifyProperty execution
+        // (e.g. the game floors "Multiplier" at 1 so stacked -MULT effects can never
+        // drive the final score negative). Registered by the game layer at battle
+        // init; part of command-execution semantics, so replaying the same command
+        // stream with the same registration yields identical results.
+        private static readonly Dictionary<string, int> _propertyFloors =
+            new Dictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>Register (or update) a minimum value for an Int property.</summary>
+        public static void SetPropertyFloor(string propertyName, int minValue)
+            => _propertyFloors[propertyName] = minValue;
+
+        /// <summary>Remove all registered floors (battle teardown / tests).</summary>
+        public static void ClearPropertyFloors() => _propertyFloors.Clear();
+
+        /// <summary>Clamp a value to the property's registered floor (identity when none).</summary>
+        public static int ClampToFloor(string propertyName, int value)
+            => _propertyFloors.TryGetValue(propertyName, out var floor) && value < floor
+                ? floor : value;
+
         private void ApplyModifyProperty(GameCommand cmd)
         {
             var holder = FindCardHolderById(cmd.TargetId);
@@ -169,15 +190,16 @@ namespace Mustaverse.DEAL.Command
             }
 
             var current = (int)property.value;
-            var newValue = cmd.Operation switch
+            var newValue = NumberModifyMath.Apply(current, cmd.Operation, cmd.Value);
+
+            int clamped = ClampToFloor(cmd.Key, newValue);
+            if (clamped != newValue)
             {
-                NumberModifyType.Add => current + cmd.Value,
-                NumberModifyType.Minus => current - cmd.Value,
-                NumberModifyType.Multiply => current * cmd.Value,
-                NumberModifyType.Divide => cmd.Value != 0 ? current / cmd.Value : current,
-                NumberModifyType.Set => cmd.Value,
-                _ => current
-            };
+                DealLogger.Log(LogCategory.GameLogic,
+                    $"CommandProcessor: '{cmd.Key}' floored {newValue} -> {clamped} " +
+                    $"(op {cmd.Operation} {cmd.Value} on {current})");
+                newValue = clamped;
+            }
 
             holder.SetCustomProperty(cmd.Key, new GenericProperty
             {

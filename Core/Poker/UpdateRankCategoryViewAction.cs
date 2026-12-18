@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using Mustaverse.DEAL.Event;
 using UnityEngine;
 
@@ -8,6 +9,11 @@ namespace Mustaverse.DEAL.FSM.Action
     /// for updating UI components like TMP text.
     /// </summary>
     [CreateAssetMenu(menuName = "DEAL/FSM/Action/Update Rank Category View", fileName = "UpdateRankCategoryViewAction")]
+    [DealBlock(DealBlockIntent.Presentation,
+        "Tells the screen to show a player's current hand type.",
+        "通知畫面顯示玩家目前的牌型名稱。",
+        Notes = "Place it after CombineEvalScoreAction, which stores the hand type.",
+        NotesZh = "放在 CombineEvalScoreAction 之後，牌型是它存下來的。")]
     public class UpdateRankCategoryViewAction : ScriptableAction
     {
         [SerializeField] private ActionActorParams actorParams;

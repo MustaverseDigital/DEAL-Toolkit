@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using System;
 using Mustaverse.DEAL.Poker;
 using Mustaverse.DEAL.Scoring;
@@ -6,7 +7,25 @@ using UnityEngine;
 
 namespace Mustaverse.DEAL.FSM.Condition
 {
+    /// <summary> What the other side of a <see cref="CompareScoreCondition"/> is. </summary>
+    public enum ScoreControlScope
+    {
+        /// <summary> The first pile of the chosen side. </summary>
+        FirstPile = 0,
+        /// <summary> Every pile of the chosen side; the comparison has to hold against each one. </summary>
+        EveryChosenPile = 1,
+    }
+
+    /// <summary>
+    /// Compares one side's card score with another's. Replaces the former Compare Score Against Multiple
+    /// condition, which is now the Every Chosen Pile option.
+    /// </summary>
     [CreateAssetMenu(menuName = "DEAL/FSM/Condition/Compare Score", fileName = "CompareScore_Condition")]
+    [DealBlock(DealBlockIntent.Evaluate,
+        "True when one side's card score is greater than, less than or equal to another side's, or to every chosen pile's; each side has its own counter and card scope.",
+        "一方的牌分與另一方（或每一個指定牌堆）的牌分比較（大於、小於、等於）成立時成立；雙方的計分方式與取牌範圍各自設定。",
+        Notes = "With Every Chosen Pile, the first side's own pile is left out, so 'greater than every player' can pass.",
+        NotesZh = "選「每一個指定牌堆」時不會和自己的牌堆比，所以「比每位玩家都大」才有可能成立。")]
     public class CompareScoreCondition : ScriptableCondition
     {
         [SerializeField] protected ActionActorParams subjectActorParams;
@@ -15,7 +34,9 @@ namespace Mustaverse.DEAL.FSM.Condition
         [SerializeField] protected int[] subjectCounterParams;
 
         [SerializeField] protected ComparePatternType compareType;
-        
+
+        [Tooltip("First Pile: compare with the other side's first pile. Every Chosen Pile: the comparison has to hold against each pile of the other side (the first side's own pile is left out).")]
+        [SerializeField] protected ScoreControlScope control = ScoreControlScope.FirstPile;
         [SerializeField] protected ActionActorParams controlActorParams;
         [SerializeField] protected CheckScale controlCheckScale;
         [SerializeField] protected ScoreCounterSO controlCounter;
@@ -23,55 +44,36 @@ namespace Mustaverse.DEAL.FSM.Condition
 
         public override bool Verify(DealFSM smc)
         {
-            BaseCard[] subjectCards;
-            BaseCard[] controlCards;
             var subjectDeck = smc.GetActorDeck(subjectActorParams)[0];
-            var controlDeck = smc.GetActorDeck(controlActorParams)[0];
-            if (subjectCheckScale == CheckScale.CurrentBuffer)
+            var subjectScore = ScoreCounterSO.Evaluate(subjectCounter, CardsOf(subjectDeck, subjectCheckScale), subjectCounterParams);
+
+            if (control == ScoreControlScope.EveryChosenPile)
             {
-                subjectCards = subjectDeck.CardPickBuffer.ToArray();
-            }
-            else
-            {
-                var allCards = new CardChoice()
+                foreach (var controlDeck in smc.GetActorDeck(controlActorParams))
                 {
-                    count = 0,
-                    isRevealedToPicker = false,
-                    rule = CardChoiceRule.All
-                };
-                subjectCards = subjectDeck.PickCards(allCards);
-            }
-            if (controlCheckScale == CheckScale.CurrentBuffer)
-            {
-                controlCards = controlDeck.CardPickBuffer.ToArray();
-            }
-            else
-            {
-                var allCards = new CardChoice()
-                {
-                    count = 0,
-                    isRevealedToPicker = false,
-                    rule = CardChoiceRule.All
-                };
-                controlCards = controlDeck.PickCards(allCards);
+                    if (controlDeck == subjectDeck) continue;
+                    var score = ScoreCounterSO.Evaluate(controlCounter, CardsOf(controlDeck, controlCheckScale), controlCounterParams);
+                    if (!Holds(subjectScore, score)) return false;
+                }
+                return true;
             }
 
-            var subjectScore = ScoreCounterSO.Evaluate(subjectCounter, subjectCards, subjectCounterParams);
-            var controlScore = ScoreCounterSO.Evaluate(controlCounter, controlCards, controlCounterParams);
+            var firstControlDeck = smc.GetActorDeck(controlActorParams)[0];
+            var controlScore = ScoreCounterSO.Evaluate(controlCounter, CardsOf(firstControlDeck, controlCheckScale), controlCounterParams);
             DealLogger.Log(LogCategory.GameLogic, $"Score: subject {subjectScore}, control {controlScore}\ncompare type ({compareType.ToString()})");
-
-            if (compareType.HasFlag(ComparePatternType.PointLarger) && subjectScore > controlScore)
-            {
-                return true;
-            }
-
-            if (compareType.HasFlag(ComparePatternType.PointSmaller) && subjectScore < controlScore)
-            {
-                return true;
-            }
-
-            return compareType.HasFlag(ComparePatternType.PointEqual) && subjectScore == controlScore;
+            return Holds(subjectScore, controlScore);
         }
+
+        private static BaseCard[] CardsOf(CardHolder deck, CheckScale scale)
+        {
+            if (scale == CheckScale.CurrentBuffer) return deck.CardPickBuffer.ToArray();
+            return deck.PickCards(new CardChoice { count = 0, isRevealedToPicker = false, rule = CardChoiceRule.All });
+        }
+
+        private bool Holds(int subjectScore, int controlScore) =>
+            (compareType.HasFlag(ComparePatternType.PointLarger) && subjectScore > controlScore) ||
+            (compareType.HasFlag(ComparePatternType.PointSmaller) && subjectScore < controlScore) ||
+            (compareType.HasFlag(ComparePatternType.PointEqual) && subjectScore == controlScore);
 
         public void AddCardToScore(BaseCard card, ref int originalScore) //TODO: consider card number order like validate pattern
         {

@@ -4,7 +4,7 @@ namespace Mustaverse.DEAL.Status
 {
     /// <summary>
     /// Built-in lifecycle phase keys at which status effects can trigger, matched between
-    /// <c>ProcessStatusAction</c> (which fires a phase) and a <c>StatusSO</c> (which declares the
+    /// <c>TriggerStatusesAction</c> (which fires a phase) and a <c>StatusSO</c> (which declares the
     /// phase it triggers on). This is an open string-keyed preset, not a closed enum: a game with a
     /// different turn structure (e.g. a TCG/MtG-like) can declare and fire its own phase keys without
     /// editing the engine. The phase is just an identifier (a point in the lifecycle), so a string

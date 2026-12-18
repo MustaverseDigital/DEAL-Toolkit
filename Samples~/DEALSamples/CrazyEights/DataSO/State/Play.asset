@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491f0e744b324cf9976c1d1560a83f10, type: 3}
+  m_Name: Play
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.ScriptableState
+  entryActions:
+  - {fileID: 11400000, guid: ce772b5fee3e7af42985729e5434c4ea, type: 2}
+  - {fileID: 11400000, guid: 2b6a65716e3b05a4486d7faff478ec02, type: 2}
+  - {fileID: 11400000, guid: 1b09a092f83a77b428b13dfd65f05a4f, type: 2}
+  - {fileID: 11400000, guid: ac0faa7d206670246aae64b66d3aeb9b, type: 2}
+  - {fileID: 11400000, guid: a2b243dee9ec00040b5253033b3bc73a, type: 2}
+  - {fileID: 11400000, guid: e8e7594f249dab042bd88ce00ef249a3, type: 2}
+  exitActions: []
+  updateActions: []

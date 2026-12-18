@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 298e3a15e5004eb8965cadc533ec468d, type: 3}
+  m_Name: CrazyEights_Flow
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.ScriptableStateMachine
+  transitions:
+  - OriginState: {fileID: 11400000, guid: 6f4d1a61edc593e4f9cb16d24dece466, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 4d383609f67025140b006c1bd5f5f740, type: 2}
+    TrueState: {fileID: 11400000, guid: bd4add0eafc1c584586ee6e7ca56511b, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: bd4add0eafc1c584586ee6e7ca56511b, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 01aab06f916458e4d8f271d1ff051b59, type: 2}
+    TrueState: {fileID: 11400000, guid: 6a9072e9e6d57e94585ad0e810c28d57, type: 2}
+    FalseState: {fileID: 11400000, guid: 895eb3fedc7c21c458f1c53f5c19ace0, type: 2}
+  - OriginState: {fileID: 11400000, guid: 6a9072e9e6d57e94585ad0e810c28d57, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 273b43a76c20e8a41ab88f54b62ea86a, type: 2}
+    TrueState: {fileID: 11400000, guid: 7836e6b2917cbcd40abead1e33ccd9b8, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: 7836e6b2917cbcd40abead1e33ccd9b8, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 586f2f5f7f091e34883480bb1026528c, type: 2}
+    TrueState: {fileID: 11400000, guid: 8d241b12d5c85144cad0a10ade27e0e6, type: 2}
+    FalseState: {fileID: 11400000, guid: 6a9072e9e6d57e94585ad0e810c28d57, type: 2}
+  - OriginState: {fileID: 11400000, guid: 8d241b12d5c85144cad0a10ade27e0e6, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 4d383609f67025140b006c1bd5f5f740, type: 2}
+    TrueState: {fileID: 11400000, guid: 11ddadb12c78d1f48afa38f6a38bbea7, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: 11ddadb12c78d1f48afa38f6a38bbea7, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 8c3f63eaaa0e81a459277e3c1715dce5, type: 2}
+    TrueState: {fileID: 11400000, guid: 9ffcdd4b7aea95943ad6b5f82b86ab27, type: 2}
+    FalseState: {fileID: 11400000, guid: 2cb2d632ff632174a817b330d2129bbd, type: 2}
+  - OriginState: {fileID: 11400000, guid: 2cb2d632ff632174a817b330d2129bbd, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 85d3a993c3637694fb1ae119b00f4212, type: 2}
+    TrueState: {fileID: 11400000, guid: eed6980d30061f34b979c281fdb85e4c, type: 2}
+    FalseState: {fileID: 11400000, guid: ed445effe3f642144bbfeedb7dfbb20e, type: 2}
+  - OriginState: {fileID: 11400000, guid: eed6980d30061f34b979c281fdb85e4c, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: ec82b95cbec7aae40ac7a19bd96e5ab7, type: 2}
+    TrueState: {fileID: 11400000, guid: 6fc74a7410e7dcc48ac8ba1540ffbcf3, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: 6fc74a7410e7dcc48ac8ba1540ffbcf3, type: 2}
+    Conditions: []
+    TrueState: {fileID: 11400000, guid: e3ef6783b30e0224f82e63bb9520ef55, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: ed445effe3f642144bbfeedb7dfbb20e, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 5b6eabeb83297c74385de1de4a19fdc5, type: 2}
+    TrueState: {fileID: 11400000, guid: 89f2630ab8819b2488c55ea93e09bc62, type: 2}
+    FalseState: {fileID: 11400000, guid: 974b26f3f43a03a43b5ac1fb307cb0b9, type: 2}
+  - OriginState: {fileID: 11400000, guid: 89f2630ab8819b2488c55ea93e09bc62, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 4d383609f67025140b006c1bd5f5f740, type: 2}
+    TrueState: {fileID: 11400000, guid: 2d5f995496bfbe84baaf0b9ae0bc8fe1, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: 974b26f3f43a03a43b5ac1fb307cb0b9, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 35827dc2ea39fd34d9dfe8b84b56384f, type: 2}
+    TrueState: {fileID: 11400000, guid: 2d5f995496bfbe84baaf0b9ae0bc8fe1, type: 2}
+    FalseState: {fileID: 11400000, guid: a7f9d60c9da6c1c4aa936bb22edf1648, type: 2}
+  - OriginState: {fileID: 11400000, guid: 2d5f995496bfbe84baaf0b9ae0bc8fe1, type: 2}
+    Conditions: []
+    TrueState: {fileID: 11400000, guid: bd4add0eafc1c584586ee6e7ca56511b, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: a7f9d60c9da6c1c4aa936bb22edf1648, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 48b80f96eb300c5499a15c4acef785bb, type: 2}
+    TrueState: {fileID: 11400000, guid: db757dd5bb238a043a0df24534f39754, type: 2}
+    FalseState: {fileID: 11400000, guid: e3ef6783b30e0224f82e63bb9520ef55, type: 2}
+  - OriginState: {fileID: 11400000, guid: db757dd5bb238a043a0df24534f39754, type: 2}
+    Conditions: []
+    TrueState: {fileID: 11400000, guid: e3ef6783b30e0224f82e63bb9520ef55, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: e3ef6783b30e0224f82e63bb9520ef55, type: 2}
+    Conditions: []
+    TrueState: {fileID: 11400000, guid: bd4add0eafc1c584586ee6e7ca56511b, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: 895eb3fedc7c21c458f1c53f5c19ace0, type: 2}
+    Conditions:
+    - {fileID: 11400000, guid: 4d383609f67025140b006c1bd5f5f740, type: 2}
+    TrueState: {fileID: 11400000, guid: e3ef6783b30e0224f82e63bb9520ef55, type: 2}
+    FalseState: {fileID: 0}
+  - OriginState: {fileID: 11400000, guid: 9ffcdd4b7aea95943ad6b5f82b86ab27, type: 2}
+    Conditions: []
+    TrueState: {fileID: 0}
+    FalseState: {fileID: 0}

@@ -23,7 +23,7 @@ To create compelling card effects (similar to Balatro's Joker system), we need *
 | **Hookable** | Triggers at well-defined lifecycle points |
 | **Composable** | Multiple statuses coexist and resolve in order |
 | **Data-Driven** | New statuses created as ScriptableObjects without code changes |
-| **Framework-Level** | Core types live in DEAL; game extensions in AuraBattle |
+| **Framework-Level** | Core types live in DEAL; each game writes its own concrete statuses |
 | **Visible** | Players see active statuses with clear UI indicators |
 
 ---
@@ -50,19 +50,19 @@ To create compelling card effects (similar to Balatro's Joker system), we need *
 │  │ OnExpire()    │        ┌──────────────┐                       │
 │  │ OnStack()     │◀───────│ Evaluate(ctx)│                       │
 │  └──────────────┘        └──────┬───────┘                       │
-│                                 ├─ CounterCondition              │
-│                                 ├─ HandRankCondition             │
-│                                 └─ SuitFlushCondition            │
+│                                 ├─ BattleCounterStatusCondition              │
+│                                 ├─ SuitMatchStatusCondition      │
+│                                 └─ NumberMatchStatusCondition    │
 │                                                                 │
 │                          BattleCounter                          │
 │                          ┌──────────────┐                       │
 │                          │ counters{}   │                       │
-│  StatusTriggerPhase      │ Increment()  │                       │
-│  (enum)                  │ Get()        │                       │
+│  StatusPhases (strings)  │ Increment()  │                       │
+│  (open preset)           │ Get()        │                       │
 │  ┌──────────────┐        │ Reset()      │                       │
 │  │ OnRoundStart │        └──────────────┘                       │
 │  │ OnRoundEnd   │                                               │
-│  │ OnBeforeScore│        ProcessStatusAction (FSM Action)       │
+│  │ OnBeforeScore│        TriggerStatusesAction (FSM Action)       │
 │  │ OnAfterScore │        ┌──────────────┐                       │
 │  │ OnCardPlayed │        │ triggerPhase  │                       │
 │  │ OnHandEval   │        │ Execute(fsm) │                       │
@@ -76,7 +76,7 @@ To create compelling card effects (similar to Balatro's Joker system), we need *
 └─────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────┐
-│                     AuraBattle Game Layer                        │
+│        A game's own layer (examples, not part of DEAL)           │
 │                                                                 │
 │  Concrete StatusSO subclasses:                            │
 │  ┌────────────────────────────────────────────┐                 │
@@ -95,7 +95,7 @@ To create compelling card effects (similar to Balatro's Joker system), we need *
 │  │   - targetScoreKey                         │                 │
 │  └────────────────────────────────────────────┘                 │
 │                                                                 │
-│  StatusSO assets in Resources/DataSO/StatusSO/            │
+│  StatusSO assets in the game's own folders                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -103,19 +103,24 @@ To create compelling card effects (similar to Balatro's Joker system), we need *
 
 ## Core Types (DEAL Framework)
 
-### `StatusTriggerPhase` (Enum)
+### `StatusPhases` (string keys)
+
+A phase is a string, so a game can fire and listen to phases of its own. `StatusPhases` holds the
+built-in ones:
 
 ```csharp
-public enum StatusTriggerPhase
+public static class StatusPhases
 {
-    OnRoundStart,      // Beginning of a new round
-    OnRoundEnd,        // End of current round
-    OnBeforeScore,     // Before ATK × MULT calculation
-    OnAfterScore,      // After scoring (post-damage)
-    OnCardPlayed,      // When a card is played/submitted
-    OnHandEvaluated,   // After poker hand pattern is determined
-    OnDiscard,         // When card(s) are discarded
-    Passive,           // Always active, checked during scoring
+    public const string OnRoundStart = "OnRoundStart";       // beginning of a round
+    public const string OnCardPlayed = "OnCardPlayed";       // a card moved to the play area
+    public const string OnHandEvaluated = "OnHandEvaluated"; // the hand pattern is known
+    public const string OnBeforeScore = "OnBeforeScore";     // before the score is worked out
+    public const string OnAfterScore = "OnAfterScore";       // after the score is dealt
+    public const string OnPlayerTurnEnd = "OnPlayerTurnEnd"; // the player's turn is over
+    public const string OnEnemyTurnEnd = "OnEnemyTurnEnd";   // the other side's turn is over
+    public const string OnDiscard = "OnDiscard";             // cards were discarded
+    public const string OnRoundEnd = "OnRoundEnd";           // end of the round
+    public const string Passive = "Passive";                 // read during scoring, never fired
 }
 ```
 
@@ -134,7 +139,7 @@ public abstract class StatusSO : ScriptableObject
     int maxStacks;           // 0 = unlimited
 
     [Header("Trigger")]
-    StatusTriggerPhase triggerPhase;
+    string triggerPhase;   // a StatusPhases key
     int priority;            // Lower = earlier execution (for ordering)
 
     [Header("Conditions")]
@@ -217,12 +222,12 @@ public class StatusManager : MonoBehaviour
     void RemoveStatusesByEffect(StatusSO effect, CardHolder owner);
 
     // Lifecycle
-    void TriggerStatuses(StatusTriggerPhase phase);  // Called by FSM actions
+    void TriggerStatuses(string phase);  // Called by FSM actions
     void TickAll();                                    // Called at round boundaries
 
     // Queries
     List<StatusInstance> GetStatuses(CardHolder owner);
-    List<StatusInstance> GetStatuses(StatusTriggerPhase phase);
+    List<StatusInstance> GetStatuses(ICombatant owner);
     bool HasStatus(CardHolder owner, StatusSO effect);
     int GetStacks(CardHolder owner, StatusSO effect);
 }
@@ -260,28 +265,28 @@ public abstract class StatusTriggerCondition : ScriptableObject
 
 | Condition | Fields | Example |
 |-----------|--------|---------|
-| `CounterCondition` | `counterKey`, `comparison` (enum), `threshold` | "Only trigger if `flush_count >= 1`" |
-| `HandRankCondition` | `requiredRank`, `invert` | "Only trigger on Flush rounds" |
+| `BattleCounterStatusCondition` | `counterKey`, `comparison` (enum), `threshold` | "Only trigger if `flush_count >= 1`" |
+| `SuitMatchStatusCondition` | `requiredSuit`, `minStack`, `comparison` | "Only trigger when five cards share a suit" |
 
 **`ComparisonOp` enum:** `Equal`, `NotEqual`, `GreaterThan`, `GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual`
 
 #### Designer Workflow
 
-1. Create a condition asset: **Create → DealToolkit → Status → Condition → Hand Rank**
-2. Set `requiredRank = Flush`
+1. Create a condition asset: **Create → DEAL → Status → Condition → Suit Match**
+2. Set `minStack = 5` (leave `requiredSuit` at None for any suit)
 3. Drag it into a `StatusSO`'s **Trigger Conditions** array in the Inspector
-4. That status now only fires on rounds where a Flush was played
+4. That status now only fires on rounds where five cards of one suit were played
 
 ### FSM Integration Actions
 
-#### `ProcessStatusAction` (ScriptableAction)
+#### `TriggerStatusesAction` (ScriptableAction)
 Placed in FSM states to trigger statuses at the right lifecycle point.
 
 ```csharp
-[CreateAssetMenu(menuName = "DealToolkit/FSM/Action/ProcessStatus")]
-public class ProcessStatusAction : ScriptableAction
+[CreateAssetMenu(menuName = "DEAL/FSM/Action/Status/Trigger Statuses")]
+public class TriggerStatusesAction : ScriptableAction
 {
-    StatusTriggerPhase triggerPhase;
+    string triggerPhase = StatusPhases.OnBeforeScore;
 
     void Execute(DealFSM smc) {
         StatusManager.Instance.TriggerStatuses(triggerPhase);
@@ -293,7 +298,7 @@ public class ProcessStatusAction : ScriptableAction
 Increments a battle counter (e.g., placed after hand evaluation to count flush occurrences).
 
 ```csharp
-[CreateAssetMenu(menuName = "DealToolkit/FSM/Action/IncrementCounter")]
+[CreateAssetMenu(menuName = "DEAL/FSM/Action/Status/Increment Counter")]
 public class IncrementCounterAction : ScriptableAction
 {
     string counterKey;           // e.g., "flush_count"
@@ -308,9 +313,6 @@ public class IncrementCounterAction : ScriptableAction
 }
 ```
 
-#### `ApplyStatusFromCardAction` (ScriptableAction)
-New ModifierEffect subclass that applies a StatusSO instead of an immediate score change.
-
 ---
 
 ## New ModifierEffect: `ApplyStatusEffect`
@@ -318,7 +320,7 @@ New ModifierEffect subclass that applies a StatusSO instead of an immediate scor
 Bridges the existing `ModifierTrait` system with the new Status system. A card's ModifierTrait can now apply a persistent status instead of (or in addition to) an immediate effect.
 
 ```csharp
-[CreateAssetMenu(menuName = "DealToolkit/Modifier/Effect/Apply Status")]
+[CreateAssetMenu(menuName = "DEAL/Modifier/Effect/Apply Status")]
 public class ApplyStatusEffect : ModifierEffect
 {
     StatusSO statusEffect;
@@ -333,6 +335,9 @@ public class ApplyStatusEffect : ModifierEffect
 ---
 
 ## Example Card Implementations
+
+The statuses in these examples are subclasses of `StatusSO` a game writes itself; DEAL ships the base
+class, the manager and the flow blocks, not these.
 
 ### 1. "Set ATK to 0, but next round ATK +1000"
 
@@ -371,7 +376,7 @@ public class ApplyStatusEffect : ModifierEffect
 
 **Card ModifierTrait**: ApplyOnEndOfTurn, effects = [`ForceDiscardEffect`, `ApplyStatusEffect`]
 
-**ForceDiscardEffect** (new ModifierEffect):
+**ForceDiscardEffect** (the game's own ModifierEffect):
 - Picks random card from hand, transfers to discard pile
 
 **StatusSO**: `DelayedMultBonus`
@@ -387,17 +392,17 @@ public class ApplyStatusEffect : ModifierEffect
 
 ```
 Round Start
-  ├─ ProcessStatusAction(OnRoundStart)     ← NEW
-  ├─ DrawPreAction / DrawPostAction
+  ├─ TriggerStatusesAction(OnRoundStart)     ← NEW
+  ├─ DealPreAction / DealPostAction
   ├─ [Player selects cards]
-  ├─ EvalCurrentDeck_Action (hand evaluation)
+  ├─ CombineEvalScoreAction (hand evaluation)
   ├─ IncrementCounterAction (conditional)  ← NEW
-  ├─ SetBaseHandValueAction
-  ├─ ProcessStatusAction(OnBeforeScore)    ← NEW
+  ├─ (the game's own step that sets the base score)
+  ├─ TriggerStatusesAction(OnBeforeScore)    ← NEW
   ├─ TriggerHandModifierAction (existing modifiers)
-  ├─ ProcessStatusAction(OnAfterScore)     ← NEW
+  ├─ TriggerStatusesAction(OnAfterScore)     ← NEW
   ├─ [Damage calculation & display]
-  ├─ ProcessStatusAction(OnRoundEnd)       ← NEW
+  ├─ TriggerStatusesAction(OnRoundEnd)       ← NEW
   └─ TickStatusAction                      ← NEW (decrements durations, removes expired)
 ```
 
@@ -413,46 +418,30 @@ The Status system **does not replace** `ModifierTrait` — it **extends** it:
 | Scaling | Fixed values | Dynamic (counter-based, stack-based) |
 | Entry Point | `ModifierEffect.Apply()` | New `ApplyStatusEffect` bridges them |
 
-### Trait System Tidy-Up (Prerequisite)
-
-Before implementing statuses, consider:
-1. **Rename `ModifierType` values** to be more descriptive (e.g., `ApplyOnEndOfTurn` → `OnScoring`)
-2. **Add a `StatusTrait`** as a new Trait subclass (parallel to ModifierTrait) for cards that inherently carry statuses
-3. **Ensure ModifierTrait can compose** with the new `ApplyStatusEffect` seamlessly
-
 ---
 
 ## File Structure
 
 ```
-Assets/DEAL/Core/Runtime/
+Core/Runtime/
 ├── Status/
 │   ├── StatusSO.cs                       (abstract base — persistent, lifecycle-driven)
 │   ├── StatusInstance.cs                  (runtime instance)
 │   ├── StatusManager.cs                   (central manager)
 │   ├── StatusContext.cs                   (context passed to lifecycle methods)
-│   ├── StatusTriggerPhase.cs              (enums: StatusTriggerPhase, StatusPersistenceMode)
+│   ├── StatusTriggerPhase.cs              (StatusPhases string keys, StatusPersistenceMode)
 │   ├── BattleCounter.cs                   (battle-wide counters)
 │   ├── Conditions/                        (trigger conditions — gate when OnTrigger fires)
 │   │   ├── StatusTriggerCondition.cs      (abstract base)
 │   │   ├── ComparisonOp.cs                (enum: Equal, >, >=, <, <=, !=)
-│   │   ├── CounterCondition.cs            (check BattleCounter value)
-│   │   └── HandRankCondition.cs           (check poker hand rank)
+│   │   ├── BattleCounterStatusCondition.cs            (check BattleCounter value)
+│   │   └── SuitMatchStatusCondition.cs    (cards sharing a suit)
 │   └── Effects/                           (ModifierEffect bridges)
 │       └── ApplyStatusEffect.cs           (ModifierEffect → StatusSO bridge)
 ├── ScriptableObject/FSM/Action/
-│   ├── ProcessStatusAction.cs
+│   ├── TriggerStatusesAction.cs
 │   ├── TickStatusAction.cs
 │   └── IncrementCounterAction.cs
-
-Assets/AuraBattle/Scripts/
-├── Status/
-│   ├── ModifyScoreStatus.cs               (ATK/MULT modification with scaling)
-│   ├── ForceDiscardStatus.cs              (random/targeted discard)
-│   ├── DelayedBonusStatus.cs              (delayed score bonus)
-│   └── CounterScaledScoreStatus.cs        (counter-based scaling)
-├── Resources/DataSO/
-│   └── StatusSO/                          (ScriptableObject assets)
 ```
 
 ### Naming Convention
@@ -471,7 +460,7 @@ Assets/AuraBattle/Scripts/
 - **Tooltip**: Long-press/hover on status icon shows description, remaining duration, stacks
 - **Visual Feedback**: Flash/pulse status icon when it triggers; fade out on expiry
 - **Stack Counter**: Badge number on status icon showing current stacks
-- Integration with existing `the game-layer ViewManager` event system
+- Integration with the game's own view events
 
 ---
 
@@ -508,13 +497,30 @@ After the first wave of testing, the duration system was unified to a consistent
 
 ### Removal timing
 
-`StatusManager.TriggerStatuses` removes a status **immediately** after a successful trigger when `0 <= RemainingDuration <= 1`. This prevents the "lingering at duration 0 for an extra round" bug. Permanent statuses (`-1`) are exempt.
+Durations are counted in **round-end ticks** (`TickStatusAction` on the Clean state's exit, after the enemy has acted). A status is removed when its `RemainingDuration` reaches 0 there — never mid-round. So a timed status that fires for the last time still shows `1` on its icon for the rest of that round, and what the player sees and what is still in effect never disagree. The only exception is the instant form (`duration = 0`), which leaves right after it fires.
 
-`StatusManager.TickAll` (run at Clean state exit) still handles statuses that didn't trigger this round (e.g., `ShouldTrigger` returned false because conditions failed) — their duration decrements, and they're removed when it hits 0.
+**Statuses applied during the enemy's turn** (anything added after the `OnPlayerTurnEnd` trigger has run — enemy intents, in practice) get `StatusInstance.SkipNextTick`: the round-end tick a moment later is consumed without decrementing. Otherwise an enemy's "1 round" debuff would never act and a "2 round" one would act once.
 
-### `DelayedBonusStatus`
+The resulting rules, as the design team states them:
 
-Fires in `OnTrigger` (not `OnExpire`) so the bonus applies during the next round's `OnBeforeScore`, after `SetHandBaseScoreAction` has reset score properties. Pair with `duration=2` + `initialDelayRounds=1`.
+| | Player-applied (during scoring) | Enemy-applied (during the enemy's action) |
+|---|---|---|
+| Round it appears | Acts this round; icon shows X | No effect this round (the enemy already acted); icon shows X |
+| End of that round | Icon → X−1 | Icon stays X (tick skipped) |
+| Next round | Acts; icon X−1 → X−2 at round end | Acts; icon X → X−1 at round end |
+| Icon disappears | When it reaches 0 at a round end | Same |
+
+**Stacks can follow the hand.** `ApplyStatusEffect.ResolveStacks(source, holder)` is a virtual hook (base: the fixed `initialStacks`); a game layer can override it to apply one stack per scored pattern group so buff cards scale like direct bonus cards. `MaxStacks` still caps the result.
+
+**Replaying the card restarts the clock.** Re-applying an existing instance resets `RemainingDuration` to the SO's `duration` whether it stacked or was already at `maxStacks` (a capped replay fires `OnStatusRefreshed` so the icon updates). Note that instances are keyed by `(effect, source CardSO, owner)`: two *different* card assets applying the same status keep separate instances and clocks by design.
+
+**Card-applied statuses act in the round the card is played.** `ApplyStatusEffect` runs inside the scoring state, before the `OnBeforeScore` / `OnAfterScore` triggers, and applies the status immediately. When `deferToViewQueue` is on, only the *icon* is deferred: the instance is added with `deferUiEvent: true` (`StatusInstance.UiPending`), and the queued `ApplyStatus` view item calls `StatusManager.RevealStatus` to fire `OnStatusApplied` in step with the card's feedback. Deferring the apply itself (the old behaviour) landed after scoring, so the status never acted in its first round.
+
+`StatusManager.ResetAll` (via `ResetStatusAction` on the battle's start state) removes every status through the normal path, so a Win/Lose → RestartGame → Start loop begins clean and buff bars / self-reversing effects follow.
+
+### A delayed bonus (example)
+
+A status that gives a bonus next round should fire in `OnTrigger` (not `OnExpire`), so the bonus applies during the next round's `OnBeforeScore`, after the flow has reset the score values. Pair with `duration=2` + `initialDelayRounds=1`.
 
 ---
 
@@ -526,7 +532,7 @@ Fires in `OnTrigger` (not `OnExpire`) so the bonus applies during the next round
 - `icon` — sprite rendered in the buff bar.
 - `tintColor` — modulates the icon image.
 - `showOnUI` — filter; the buff bar skips statuses with `showOnUI=false`.
-- `description` — `LocalizedString` body shown in the tooltip when the icon is hovered (desktop) or tapped (mobile). Keys live in `Assets/Resources/Localization/client_strings.csv`.
+- `description` — `LocalizedString` body shown in the tooltip when the icon is hovered (desktop) or tapped (mobile). Keys live in the game's own localization table.
 
 ### `StatusManager` events
 
@@ -540,7 +546,7 @@ Fires in `OnTrigger` (not `OnExpire`) so the bonus applies during the next round
 | `OnStatusRefreshed(StatusInstance)` | Non-stackable re-apply — duration refreshed. |
 | `OnStatusTicked(StatusInstance)` | Fired once per status per `TickAll` pass, after the duration decrement. |
 
-`BuffBarView` (game layer) subscribes to these and drives a pool of `BuffIconView` instances.
+A game's status bar subscribes to these and keeps one icon per instance.
 
 ---
 
@@ -548,12 +554,12 @@ Fires in `OnTrigger` (not `OnExpire`) so the bonus applies during the next round
 
 Every `StatusSO` automatically supports per-tick gating through `triggerConditions[]` — `StatusManager.TriggerStatuses` runs `ShouldTrigger(ctx)` before dispatching `OnTrigger`. Prefer this over conditional mutations inside `OnApply` / `OnStack` / `OnExpire` — those hooks don't see tick-level context.
 
-Canonical example is `DamageReductionStatus` (AuraBattle): the status exposes a `GetReductionContribution(ctx)` method that internally calls `ShouldTrigger` and returns `reductionPerStack × stacks` only when the gate passes. The damage-application FSM action iterates `StatusManager.ActiveStatuses`, sums gated contributions from all active `DamageReductionStatus` instances on the target, and clamps to a cap — no CustomProperty mirroring required.
+For example, a damage-reduction status a game writes can expose a `GetReductionContribution(ctx)` method that internally calls `ShouldTrigger` and returns `reductionPerStack × stacks` only when the gate passes. The damage-application FSM action iterates `StatusManager.ActiveStatuses`, sums gated contributions from all such statuses on the target, and clamps to a cap — no CustomProperty mirroring required.
 
-**Trigger-phase gotcha for passive-read statuses.** `StatusManager.TriggerStatuses` eagerly removes a status when `ShouldTrigger` returns true and `RemainingDuration ≤ 1`. If your status is read *outside* the `OnTrigger` pipeline (like `DamageReductionStatus` queried at damage time) you must NOT set `triggerPhase` to one that fires during the same round — it will self-destruct before the consumer reads it. Use `triggerPhase=Passive` (never dispatched by `ProcessStatusAction`) so `TickAll` alone handles expiry at round end.
+**Trigger-phase gotcha for passive-read statuses.** `StatusManager.TriggerStatuses` eagerly removes a status when `ShouldTrigger` returns true and `RemainingDuration ≤ 1`. If your status is read *outside* the `OnTrigger` pipeline (like a damage-reduction status queried at damage time) you must NOT set `triggerPhase` to one that fires during the same round — it will self-destruct before the consumer reads it. Use `triggerPhase=Passive` (never dispatched by `TriggerStatusesAction`) so `TickAll` alone handles expiry at round end.
 
 Use the same pattern when a status effect needs to be "conditionally on" each round: expose a query method, keep `triggerConditions` authoritative, and let the consumer iterate.
 
 ### Example: suit-specific flush gate
 
-`CombineEvalScoreAction` writes `myFlushSuit` (a string like `"Spade"` / `"Heart"` / `""`) every scoring round. `SuitFlushCondition` reads it and matches against a configured suit. Attach it to `triggerConditions` on any StatusSO to scope the effect to rounds where a specific suit-flush was scored.
+`CombineEvalScoreAction` writes the hand's patterns (`myPatterns`) every scoring round. `SuitMatchStatusCondition` reads them: set `requiredSuit` to the suit and `minStack` to the number of cards a flush needs. Attach it to `triggerConditions` on any StatusSO to scope the effect to rounds where a specific suit-flush was scored.

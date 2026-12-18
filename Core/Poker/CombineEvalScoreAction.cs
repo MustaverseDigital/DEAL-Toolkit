@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using System;
 using Mustaverse.DEAL.Poker;
 using Mustaverse.DEAL.Scoring;
@@ -8,6 +9,9 @@ using UnityEngine;
 namespace Mustaverse.DEAL.FSM.Action
 {
     [CreateAssetMenu(menuName = "DEAL/FSM/Action/Scoring/Combine Eval Score", fileName = "CombineEvalScoreAction")]
+    [DealBlock(DealBlockIntent.Evaluate,
+        "Pools cards from a main pile and other piles, rates the hand with a chosen counter, and stores its score, patterns and, when the counter is the poker one, rank and hand type.",
+        "合併主牌區與其他牌區的牌，以指定的計分方式評估這一手，存下分數與圖案；計分方式是撲克牌型時，名次與牌型才有意義。")]
     public class CombineEvalScoreAction : ScriptableAction
     {
         [Serializable]
@@ -32,43 +36,62 @@ namespace Mustaverse.DEAL.FSM.Action
         [SerializeField] private bool useSeparatePropertyOwner;
         [SerializeField] private ActionActorParams propertyOwnerActor;
 
-        public override void Execute(DealFSM smc)
+
+        /// <summary>
+        /// 組出這個 action 要評估的那手牌（main + candidates,各自照 CheckScale）。
+        /// Execute 與傷害預覽共用同一段組牌邏輯 —— 預覽只要自己重組一次,
+        /// 就會在某次 actor 設定改動後悄悄和實際結算分家。
+        /// </summary>
+        public void BuildCombinedHand(DealFSM smc, List<BaseCard> combinedHand)
         {
-            List<BaseCard> combinedHand = new List<BaseCard>();
-            var mainDeck = smc.GetActorDeck(main.actorParams)[0];
-            if (main.subjectCheckScale == CheckScale.CurrentBuffer)
+            if (combinedHand == null) return;
+
+            var allCards = new CardChoice()
             {
-                combinedHand.AddRange(mainDeck.CardPickBuffer);
+                count = 0,
+                isRevealedToPicker = false,
+                rule = CardChoiceRule.All
+            };
+
+            AppendActor(smc, main, combinedHand, allCards);
+            foreach (var candidate in candidates) AppendActor(smc, candidate, combinedHand, allCards);
+        }
+
+        private static void AppendActor(DealFSM smc, Argument subject,
+                                        List<BaseCard> combinedHand, CardChoice allCards)
+        {
+            var decks = smc.GetActorDeck(subject.actorParams);
+            if (decks == null || decks.Length == 0 || decks[0] == null) return;
+            var deck = decks[0];
+
+            if (subject.subjectCheckScale == CheckScale.CurrentBuffer)
+            {
+                if (deck.CardPickBuffer != null) combinedHand.AddRange(deck.CardPickBuffer);
             }
             else
             {
-                var allCards = new CardChoice()
-                {
-                    count = 0,
-                    isRevealedToPicker = false,
-                    rule = CardChoiceRule.All
-                };
-                combinedHand.AddRange(mainDeck.PickCards(allCards));
+                combinedHand.AddRange(deck.PickCards(allCards));
             }
+        }
 
-            foreach (var candidate in candidates)
-            {
-                var candidateDeck = smc.GetActorDeck(candidate.actorParams)[0];
-                if (candidate.subjectCheckScale == CheckScale.CurrentBuffer)
-                {
-                    combinedHand.AddRange(candidateDeck.CardPickBuffer);
-                }
-                else
-                {
-                    var allCards = new CardChoice()
-                    {
-                        count = 0,
-                        isRevealedToPicker = false,
-                        rule = CardChoiceRule.All
-                    };
-                    combinedHand.AddRange(candidateDeck.PickCards(allCards));
-                }
-            }
+        /// <summary>
+        /// 出牌前先評一次同一手牌的圖案結果,給傷害預覽用。不寫入任何屬性。
+        /// </summary>
+        public Pattern.PatternResult PreviewPatterns(DealFSM smc, List<BaseCard> handBuffer = null)
+        {
+            var hand = handBuffer ?? new List<BaseCard>();
+            hand.Clear();
+            BuildCombinedHand(smc, hand);
+            return Pattern.PatternEvaluator.Evaluate(hand);
+        }
+
+        public override void Execute(DealFSM smc)
+        {
+            List<BaseCard> combinedHand = new List<BaseCard>();
+            BuildCombinedHand(smc, combinedHand);
+
+            var mainDecks = smc.GetActorDeck(main.actorParams);
+            var mainDeck = mainDecks != null && mainDecks.Length > 0 ? mainDecks[0] : null;
 
             var combinedScore = ScoreCounterSO.Evaluate(subjectCounter, combinedHand.ToArray(), subjectCounterParams);
             DealLogger.Log(LogCategory.GameLogic, $"My score is {combinedScore} and my cards are {string.Join(", ", combinedHand.Select(c => c.CardSO.Number().ToString() + c.CardSO.Suit()))}");
@@ -111,8 +134,8 @@ namespace Mustaverse.DEAL.FSM.Action
             });
 
             // Snapshot the flush suit (empty string when the hand isn't a flush-family).
-            // Read by SuitFlushCondition / HandRankCondition variants that gate on
-            // suit-specific flushes (e.g. a Diamond-only Flush).
+            // Read by a game's own conditions that gate on suit-specific flushes
+            // (e.g. a Diamond-only Flush).
             propertyOwner.SetCustomProperty("myFlushSuit", new GenericProperty
             {
                 type = GlobalEnum.PropertyType.String,

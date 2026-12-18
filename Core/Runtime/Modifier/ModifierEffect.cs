@@ -1,14 +1,42 @@
+using Mustaverse.DEAL.Blocks;
 using System.Collections.Generic;
 using Mustaverse.DEAL.Combatant;
+using Mustaverse.DEAL.FSM;
 using UnityEngine;
 
 namespace Mustaverse.DEAL.Modifier
 {
-    public abstract class ModifierEffect : ScriptableObject
+    public abstract partial class ModifierEffect : ScriptableObject, IDealBlock
     {
+        /// <summary>What this asset does as configured, in plain language. Override to read better than the generic sentence.</summary>
+        public virtual string Describe() => DealBlockDescriber.Generic(this);
+
         [SerializeField]
         private EffectApplyType applyType;
         public EffectApplyType ApplyType => applyType;
+
+        /// <summary>Whether this card can receive the effect when picking a target.</summary>
+        public virtual bool CanTargetCard(BaseCard target) => target != null && target.CardSO != null;
+
+        /// <summary>
+        /// Extra cards the player may pick when a click-to-target trait on the same card fires.
+        /// Most effects grant none; an effect that widens another trait's targeting overrides this.
+        /// </summary>
+        public virtual int BonusSelectionCount => 0;
+
+        /// <summary>Sum of <see cref="BonusSelectionCount"/> over every modifier effect on <paramref name="card"/>.</summary>
+        public static int BonusSelectionCountOn(BaseCard card)
+        {
+            if (card == null || card.Traits == null) return 0;
+            int bonus = 0;
+            foreach (var trait in card.Traits)
+            {
+                if (!(trait is CardTrait.ModifierTrait modifier) || modifier.Effects == null) continue;
+                foreach (var effect in modifier.Effects)
+                    if (effect != null) bonus += effect.BonusSelectionCount;
+            }
+            return bonus;
+        }
         
         // Cache for unique holders to avoid repeated allocations
         private static readonly HashSet<CardHolder> _cachedHolders = new HashSet<CardHolder>();

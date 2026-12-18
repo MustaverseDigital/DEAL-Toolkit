@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491f0e744b324cf9976c1d1560a83f10, type: 3}
+  m_Name: NewHand
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.ScriptableState
+  entryActions:
+  - {fileID: 11400000, guid: 40ee5b36fed1a9647ac12234efecbe1d, type: 2}
+  - {fileID: 11400000, guid: cb679fd1be62ce24d88a5aba738d66de, type: 2}
+  - {fileID: 11400000, guid: 52bd261741e309a4f9dc29699b0f65e9, type: 2}
+  - {fileID: 11400000, guid: 70b0d616f1798fe4baa5c48d957b1b75, type: 2}
+  exitActions: []
+  updateActions: []

@@ -11,18 +11,20 @@ namespace Mustaverse.DEAL.FSM
 
         public void OnEnterState(DealFSM smc)
         {
-            foreach (var action in entryActions)
+            for (var i = 0; i < entryActions.Length; i++)
             {
                 // TODO: null action check?
-                action.Execute(smc);
+                entryActions[i].Execute(smc);
+                DealNotices.RaiseStep(smc, this, entryActions[i], DealNotices.StepList.Entry, i);
             }
         }
 
         public void OnExitState(DealFSM smc)
         {
-            foreach (var action in exitActions)
+            for (var i = 0; i < exitActions.Length; i++)
             {
-                action.Execute(smc);
+                exitActions[i].Execute(smc);
+                DealNotices.RaiseStep(smc, this, exitActions[i], DealNotices.StepList.Exit, i);
             }
         }
 

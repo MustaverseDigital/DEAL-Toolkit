@@ -60,6 +60,14 @@ namespace Mustaverse.DEAL.Combatant
         /// </summary>
         public Func<CombatantEntity, object, int> IntentDamageProvider { get; set; }
 
+        /// <summary>
+        /// 「現在的意圖會打多少」的純查詢 —— 不推進行為循環、不排 follow-up、不套狀態、
+        /// 不播動畫。給 UI 預覽用;可以每幀呼叫。
+        /// <see cref="IntentDamageProvider"/> 是結算用的,遊戲層在裡面做循環推進與副作用,
+        /// 預覽絕不能走它(曾經走過:Boss 的行為順序因此在選牌階段被推著跑)。
+        /// </summary>
+        public Func<CombatantEntity, object, int> IntentDamagePreview { get; set; }
+
         public CombatantEntity(string runtimeId, int maxHp, int attackStrength)
         {
             RuntimeId = runtimeId;
@@ -124,6 +132,16 @@ namespace Mustaverse.DEAL.Combatant
         /// <see cref="IntentDamageProvider"/>) and clears the preview. Caller
         /// applies target-side mitigation before subtracting from the target's HP.
         /// </summary>
+        /// <summary>
+        /// 目前意圖若現在結算會造成的傷害 —— 純查詢,不消耗意圖、不觸發事件、無副作用。
+        /// 走 <see cref="IntentDamagePreview"/>;遊戲層須把它接到與結算相同的算式。
+        /// </summary>
+        public int PeekIntentDamage()
+        {
+            if (IsDead || CurrentIntent == null || IntentDamagePreview == null) return 0;
+            return Mathf.Max(0, IntentDamagePreview(this, CurrentIntent));
+        }
+
         public int CommitIntent()
         {
             if (IsDead || CurrentIntent == null || IntentDamageProvider == null)
@@ -132,7 +150,7 @@ namespace Mustaverse.DEAL.Combatant
                 OnIntentChanged?.Invoke(null);
                 return 0;
             }
-            int dmg = Mathf.Max(0, IntentDamageProvider(this, CurrentIntent));
+            int dmg = Mathf.Max(0, IntentDamageProvider(this, CurrentIntent));   // 結算:允許副作用
             CurrentIntent = null;
             OnIntentChanged?.Invoke(null);
             return dmg;

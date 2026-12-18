@@ -1,0 +1,279 @@
+{
+  "format": 1,
+  "game": "Blackjack",
+  "summary": "One player against the house. Bet, then hit, stand or double; the dealer draws to 17. Closest to 21 without going over takes the pot. The game ends when the player is out of chips, reaches the goal, or the last hand has been played.",
+
+  // The rules in numbers and names. A named values file (Blackjack.values.json beside the plan)
+  // can give other numbers without editing the plan.
+  "values": {
+    "PlayerStartChips": 100,
+    "HouseStartChips": 900,
+    "GoalChips": 300,
+    "MaxHands": 10,
+    "DealerStandsOn": 17,
+    "MoveHit": 0,
+    "MoveStand": 1,
+    "MoveDouble": 2,
+    "ChipsKey": "Chips",
+    "BetKey": "Bet",
+    "PotKey": "Pot",
+    "HandsKey": "HandsPlayed",
+    "BetAnswerKey": "bj_bet",
+    "MoveAnswerKey": "bj_move",
+    "NextAnswerKey": "bj_next",
+    "GoalText": "You reached 300 chips. Well played!",
+    "LastHandText": "That was hand 10, the last one.",
+
+    "Player": { "type": "CurrentPlayer" },
+    "Shoe": { "type": "SystemTile", "specificIndex": [0] },
+    "Dealer": { "type": "SystemDeck", "specificIndex": [0] },
+    "PotPile": { "type": "SystemDeck", "specificIndex": [1] },
+    "Top1": { "count": 1, "rule": "FromTop" },
+    "Top2": { "count": 2, "rule": "FromTop" },
+    "NoOptions": { "props": [] }
+  },
+
+  "assets": [
+    // Face cards count 10; an ace counts 11, or 1 when 11 would go over 21.
+    { "id": "Blackjack_HandValue", "type": "NumberTableCounterSO", "fields": {
+        "table": [
+          { "number": 1, "value": 11, "hasSecondValue": true, "secondValue": 1 },
+          { "number": 11, "value": 10 },
+          { "number": 12, "value": 10 },
+          { "number": 13, "value": 10 } ],
+        "limit": 21 } },
+
+    // Conditions
+    { "id": "PauseIsOver", "type": "EndOfSystemLockCondition" },
+    { "id": "Answered_bj_bet", "type": "WaitEventCondition", "fields": { "eventName": "$BetAnswerKey" } },
+    { "id": "Answered_bj_move", "type": "WaitEventCondition", "fields": { "eventName": "$MoveAnswerKey" } },
+    { "id": "Answered_bj_next", "type": "WaitEventCondition", "fields": { "eventName": "$NextAnswerKey" } },
+
+    { "id": "PlayerChoseAllIn", "type": "CompareValueCondition", "fields": { "subjectActorParams": "$Player", "propertyName": "$BetAnswerKey", "compareType": "PointEqual", "propertyValue": 0 } },
+    { "id": "PlayerHasChipsLeft", "type": "CompareValueCondition", "fields": { "subjectActorParams": "$Player", "propertyName": "$ChipsKey", "compareType": "PointLarger", "propertyValue": 0 } },
+    { "id": "PlayerChoseHit", "type": "CompareValueCondition", "fields": { "subjectActorParams": "$Player", "propertyName": "$MoveAnswerKey", "compareType": "PointEqual", "propertyValue": "$MoveHit" } },
+    { "id": "PlayerChoseDouble", "type": "CompareValueCondition", "fields": { "subjectActorParams": "$Player", "propertyName": "$MoveAnswerKey", "compareType": "PointEqual", "propertyValue": "$MoveDouble" } },
+    { "id": "PlayerHasNoChips", "type": "CompareValueCondition", "fields": { "subjectActorParams": "$Player", "propertyName": "$ChipsKey", "compareType": "PointEqual", "propertyValue": 0 } },
+    { "id": "PlayerReachedTheGoal", "type": "CompareValueCondition", "fields": { "subjectActorParams": "$Player", "propertyName": "$ChipsKey", "compareType": "PointLarger|PointEqual", "propertyValue": "$GoalChips" } },
+    { "id": "AllHandsPlayed", "type": "CompareValueCondition", "fields": { "subjectActorParams": "$PotPile", "propertyName": "$HandsKey", "compareType": "PointLarger|PointEqual", "propertyValue": "$MaxHands" } },
+
+    { "id": "PlayerIsOver21", "type": "ScoreMatchesNumberCondition", "fields": { "ruleSets": [ { "rules": [
+        { "subjects": "$Player", "subjectCheckScale": "WholeDeck", "subjectCounter": "Blackjack_HandValue", "subjectCounterParams": [], "compareType": "PointLarger", "matchScore": 21 } ] } ] } },
+    { "id": "PlayerHas21", "type": "ScoreMatchesNumberCondition", "fields": { "ruleSets": [ { "rules": [
+        { "subjects": "$Player", "subjectCheckScale": "WholeDeck", "subjectCounter": "Blackjack_HandValue", "subjectCounterParams": [], "compareType": "PointEqual", "matchScore": 21 } ] } ] } },
+    { "id": "DealerHas17OrMore", "type": "ScoreMatchesNumberCondition", "fields": { "ruleSets": [ { "rules": [
+        { "subjects": "$Dealer", "subjectCheckScale": "WholeDeck", "subjectCounter": "Blackjack_HandValue", "subjectCounterParams": [], "compareType": "PointLarger|PointEqual", "matchScore": "$DealerStandsOn" } ] } ] } },
+    { "id": "DealerIsOver21", "type": "ScoreMatchesNumberCondition", "fields": { "ruleSets": [ { "rules": [
+        { "subjects": "$Dealer", "subjectCheckScale": "WholeDeck", "subjectCounter": "Blackjack_HandValue", "subjectCounterParams": [], "compareType": "PointLarger", "matchScore": 21 } ] } ] } },
+
+    { "id": "PlayerIsHigher", "type": "CompareScoreCondition", "fields": {
+        "subjectActorParams": "$Player", "subjectCheckScale": "WholeDeck", "subjectCounter": "Blackjack_HandValue", "subjectCounterParams": [],
+        "compareType": "PointLarger",
+        "controlActorParams": "$Dealer", "controlCheckScale": "WholeDeck", "controlCounter": "Blackjack_HandValue", "controlCounterParams": [] } },
+    { "id": "TotalsAreEqual", "type": "CompareScoreCondition", "fields": {
+        "subjectActorParams": "$Player", "subjectCheckScale": "WholeDeck", "subjectCounter": "Blackjack_HandValue", "subjectCounterParams": [],
+        "compareType": "PointEqual",
+        "controlActorParams": "$Dealer", "controlCheckScale": "WholeDeck", "controlCounter": "Blackjack_HandValue", "controlCounterParams": [] } },
+    { "id": "PlayerHoldsTwoCards", "type": "CheckDeckCountCondition", "fields": { "subjectActorParams": "$Player", "count": 2 } },
+
+    // Cards
+    { "id": "ShortPause", "type": "WaitSecondsAction", "fields": { "countDown": 0.9 } },
+    { "id": "SetupPause", "type": "WaitSecondsAction", "fields": { "countDown": 0.8 } },
+    { "id": "Shoe_PickOne", "type": "DealPreAction", "fields": { "subjectActorParams": "$Shoe", "cardChoice": "$Top1" } },
+    { "id": "Shoe_PickTwo", "type": "DealPreAction", "fields": { "subjectActorParams": "$Shoe", "cardChoice": "$Top2" } },
+    { "id": "Shoe_GiveToPlayer", "type": "DealPostAction", "fields": { "subjectActorParams": "$Shoe", "targetActorParams": "$Player" } },
+    { "id": "Shoe_GiveToDealer", "type": "DealPostAction", "fields": { "subjectActorParams": "$Shoe", "targetActorParams": "$Dealer" } },
+    { "id": "Player_CardsBackToShoe", "type": "RecycleToTileAction", "fields": { "sourceDeckParams": "$Player", "targetTileIndex": 0, "shuffleAfterRecycle": false } },
+    { "id": "Dealer_CardsBackToShoe", "type": "RecycleToTileAction", "fields": { "sourceDeckParams": "$Dealer", "targetTileIndex": 0, "shuffleAfterRecycle": true } },
+
+    // Chips: stored values, changed by the value and betting blocks
+    { "id": "Player_StartsWith100", "type": "ChangeValueAction", "fields": { "subjectActorParams": "$Player", "propertyName": "$ChipsKey", "propertyValueAction": "Set", "propertyValue": "$PlayerStartChips" } },
+    { "id": "House_StartsWith900", "type": "ChangeValueAction", "fields": { "subjectActorParams": "$Dealer", "propertyName": "$ChipsKey", "propertyValueAction": "Set", "propertyValue": "$HouseStartChips" } },
+    { "id": "Pot_StartsEmpty", "type": "ChangeValueAction", "fields": { "subjectActorParams": "$PotPile", "propertyName": "$PotKey", "propertyValueAction": "Set", "propertyValue": 0 } },
+    { "id": "NoHandsPlayedYet", "type": "ChangeValueAction", "fields": { "subjectActorParams": "$PotPile", "propertyName": "$HandsKey", "propertyValueAction": "Set", "propertyValue": 0 } },
+    { "id": "Player_ClearBet", "type": "ChangeValueAction", "fields": { "subjectActorParams": "$Player", "propertyName": "$BetKey", "propertyValueAction": "Set", "propertyValue": 0 } },
+    { "id": "House_ClearBet", "type": "ChangeValueAction", "fields": { "subjectActorParams": "$Dealer", "propertyName": "$BetKey", "propertyValueAction": "Set", "propertyValue": 0 } },
+    { "id": "CountTheHand", "type": "ChangeValueAction", "fields": { "subjectActorParams": "$PotPile", "propertyName": "$HandsKey", "propertyValueAction": "Add", "propertyValue": 1 } },
+
+    { "id": "House_MatchesTheBet", "type": "PlaceBetAction", "fields": {
+        "bettor": "$Dealer", "chipsProperty": "$ChipsKey", "pot": "$PotPile", "potProperty": "$PotKey", "betProperty": "$BetKey",
+        "amount": "MatchHighestBet", "amountFrom": "$Player", "amountProperty": "", "matchAgainst": "$Player" } },
+    { "id": "Player_BetsTheChosenAmount", "type": "PlaceBetAction", "fields": {
+        "bettor": "$Player", "chipsProperty": "$ChipsKey", "pot": "$PotPile", "potProperty": "$PotKey", "betProperty": "$BetKey",
+        "amount": "StoredValue", "amountFrom": "$Player", "amountProperty": "$BetAnswerKey", "matchAgainst": "$Player" } },
+    { "id": "Player_BetsEverything", "type": "PlaceBetAction", "fields": {
+        "bettor": "$Player", "chipsProperty": "$ChipsKey", "pot": "$PotPile", "potProperty": "$PotKey", "betProperty": "$BetKey",
+        "amount": "Everything", "amountFrom": "$Player", "amountProperty": "", "matchAgainst": "$Player" } },
+    { "id": "Player_BetsTheSameAgain", "type": "PlaceBetAction", "fields": {
+        "bettor": "$Player", "chipsProperty": "$ChipsKey", "pot": "$PotPile", "potProperty": "$PotKey", "betProperty": "$BetKey",
+        "amount": "StoredValue", "amountFrom": "$Player", "amountProperty": "$BetKey", "matchAgainst": "$Player" } },
+
+    { "id": "PayPotToHouse_Bust", "type": "PayOutPotAction", "fields": { "pot": "$PotPile", "potProperty": "$PotKey", "candidates": ["$Dealer"], "chipsProperty": "$ChipsKey" } },
+    { "id": "PayPotToPlayer", "type": "PayOutPotAction", "fields": { "pot": "$PotPile", "potProperty": "$PotKey", "candidates": ["$Player"], "chipsProperty": "$ChipsKey" } },
+    { "id": "PayPotToHouse", "type": "PayOutPotAction", "fields": { "pot": "$PotPile", "potProperty": "$PotKey", "candidates": ["$Dealer"], "chipsProperty": "$ChipsKey" } },
+    { "id": "SharePot", "type": "PayOutPotAction", "fields": { "pot": "$PotPile", "potProperty": "$PotKey", "candidates": ["$Player", "$Dealer"], "chipsProperty": "$ChipsKey" } },
+
+    // Questions: one button per option; the picked number is stored on the player under the answer name
+    { "id": "AskBet", "type": "ShowDialogAction",
+      "fields": {
+        "targetActorParams": "$Player", "dialogType": "SingleSelect", "dialogKey": "", "callbackActionName": "$BetAnswerKey",
+        "displayText": ["Place your bet", "The house matches it. Win and the pot is yours."],
+        "dialogPropertiesArray": { "props": [
+          { "propertyType": "Int", "property": "AskBet/10" },
+          { "propertyType": "Int", "property": "AskBet/25" },
+          { "propertyType": "Int", "property": "AskBet/50" },
+          { "propertyType": "Int", "property": "AskBet/All in" } ] } },
+      "parts": [
+        { "id": "10", "type": "DialogPropertyItemInt", "fields": { "value": 10 } },
+        { "id": "25", "type": "DialogPropertyItemInt", "fields": { "value": 25 } },
+        { "id": "50", "type": "DialogPropertyItemInt", "fields": { "value": 50 } },
+        { "id": "All in", "type": "DialogPropertyItemInt", "fields": { "value": 0 } } ] },
+    { "id": "AskHitStandOrDouble", "type": "ShowDialogAction",
+      "fields": {
+        "targetActorParams": "$Player", "dialogType": "SingleSelect", "dialogKey": "", "callbackActionName": "$MoveAnswerKey",
+        "displayText": ["Your move", "Hit, stand, or double your bet for one last card."],
+        "dialogPropertiesArray": { "props": [
+          { "propertyType": "Int", "property": "AskHitStandOrDouble/Hit" },
+          { "propertyType": "Int", "property": "AskHitStandOrDouble/Stand" },
+          { "propertyType": "Int", "property": "AskHitStandOrDouble/Double" } ] } },
+      "parts": [
+        { "id": "Hit", "type": "DialogPropertyItemInt", "fields": { "value": "$MoveHit" } },
+        { "id": "Stand", "type": "DialogPropertyItemInt", "fields": { "value": "$MoveStand" } },
+        { "id": "Double", "type": "DialogPropertyItemInt", "fields": { "value": "$MoveDouble" } } ] },
+    { "id": "AskHitOrStand", "type": "ShowDialogAction",
+      "fields": {
+        "targetActorParams": "$Player", "dialogType": "SingleSelect", "dialogKey": "", "callbackActionName": "$MoveAnswerKey",
+        "displayText": ["Your move", "Hit takes a card. Stand ends your turn."],
+        "dialogPropertiesArray": { "props": [
+          { "propertyType": "Int", "property": "AskHitOrStand/Hit" },
+          { "propertyType": "Int", "property": "AskHitOrStand/Stand" } ] } },
+      "parts": [
+        { "id": "Hit", "type": "DialogPropertyItemInt", "fields": { "value": "$MoveHit" } },
+        { "id": "Stand", "type": "DialogPropertyItemInt", "fields": { "value": "$MoveStand" } } ] },
+
+    // Messages with one button. The flow goes on when it is pressed; the last three end the game.
+    { "id": "TellBust", "type": "ShowDialogAction", "fields": { "targetActorParams": "$Player", "dialogType": "Confirm", "dialogKey": "", "callbackActionName": "$NextAnswerKey",
+        "displayText": ["Bust", "You went over 21. The house takes the pot."], "dialogPropertiesArray": "$NoOptions" } },
+    { "id": "TellPlayerWins", "type": "ShowDialogAction", "fields": { "targetActorParams": "$Player", "dialogType": "Confirm", "dialogKey": "", "callbackActionName": "$NextAnswerKey",
+        "displayText": ["You win", "The pot is yours."], "dialogPropertiesArray": "$NoOptions" } },
+    { "id": "TellHouseWins", "type": "ShowDialogAction", "fields": { "targetActorParams": "$Player", "dialogType": "Confirm", "dialogKey": "", "callbackActionName": "$NextAnswerKey",
+        "displayText": ["The house wins", "The house takes the pot."], "dialogPropertiesArray": "$NoOptions" } },
+    { "id": "TellPush", "type": "ShowDialogAction", "fields": { "targetActorParams": "$Player", "dialogType": "Confirm", "dialogKey": "", "callbackActionName": "$NextAnswerKey",
+        "displayText": ["Push", "Equal totals: the pot is shared and your bet comes back."], "dialogPropertiesArray": "$NoOptions" } },
+    { "id": "TellBroke", "type": "ShowDialogAction", "fields": { "targetActorParams": "$Player", "dialogType": "Confirm", "dialogKey": "", "callbackActionName": "",
+        "displayText": ["Game over", "You are out of chips."], "dialogPropertiesArray": "$NoOptions" } },
+    { "id": "TellGoal", "type": "ShowDialogAction", "fields": { "targetActorParams": "$Player", "dialogType": "Confirm", "dialogKey": "", "callbackActionName": "",
+        "displayText": ["Game over", "$GoalText"], "dialogPropertiesArray": "$NoOptions" } },
+    { "id": "TellOutOfHands", "type": "ShowDialogAction", "fields": { "targetActorParams": "$Player", "dialogType": "Confirm", "dialogKey": "", "callbackActionName": "",
+        "displayText": ["Game over", "$LastHandText"], "dialogPropertiesArray": "$NoOptions" } }
+  ],
+
+  // The standard 52 cards, as they are: blackjack needs nothing special on a card. They come from the
+  // samples' LegacyCasino/CommonSO/BasicTileSO, named by its asset id so it is found wherever the samples
+  // were imported (Package Manager → DEAL → Samples).
+  "decks": [
+    { "id": "Blackjack_Shoe", "displayName": "Shoe", "index": 0, "cardsFrom": "guid:6f9935776c4344a42a48dcc59cc1381b" }
+  ],
+
+  "states": {
+    "Setup": ["Player_StartsWith100", "House_StartsWith900", "Pot_StartsEmpty", "NoHandsPlayedYet", "SetupPause"],
+    "NewHand": ["Player_ClearBet", "House_ClearBet", "CountTheHand", "AskBet"],
+    "IsAllIn": [],
+    "BetChosen": ["Player_BetsTheChosenAmount"],
+    "BetAll": ["Player_BetsEverything"],
+    "Deal": ["House_MatchesTheBet", "Shoe_PickTwo", "Shoe_GiveToPlayer", "Shoe_PickOne", "Shoe_GiveToDealer", "ShortPause"],
+
+    "PlayerCheck": [],
+    "Is21": [],
+    "IsFirstDecision": [],
+    "CanDouble": [],
+    "AskFirst": ["AskHitStandOrDouble"],
+    "Ask": ["AskHitOrStand"],
+    "IsHit": [],
+    "Hit": ["Shoe_PickOne", "Shoe_GiveToPlayer", "ShortPause"],
+    "IsDouble": [],
+    "Double": ["Player_BetsTheSameAgain", "House_MatchesTheBet", "Shoe_PickOne", "Shoe_GiveToPlayer", "ShortPause"],
+    "DoubleCheck": [],
+
+    "DealerDraw": ["Shoe_PickOne", "Shoe_GiveToDealer", "ShortPause"],
+    "DealerCheck": [],
+    "IsDealerBust": [],
+    "IsHigher": [],
+    "IsEqual": [],
+
+    "Bust": ["PayPotToHouse_Bust", "TellBust"],
+    "PlayerWins": ["PayPotToPlayer", "TellPlayerWins"],
+    "HouseWins": ["PayPotToHouse", "TellHouseWins"],
+    "Push": ["SharePot", "TellPush"],
+
+    "Cleanup": ["Player_CardsBackToShoe", "Dealer_CardsBackToShoe", "ShortPause"],
+    "IsBroke": [],
+    "IsGoal": [],
+    "IsLastHand": [],
+    "Broke": ["TellBroke"],
+    "Goal": ["TellGoal"],
+    "OutOfHands": ["TellOutOfHands"]
+  },
+
+  // One way out per state: the flow only ever looks at the first one it finds. A state that pauses is
+  // followed by a state that only decides, because a transition with an "else" takes it as soon as any
+  // one of its conditions is not met yet.
+  "flow": {
+    "id": "Blackjack_Flow",
+    "transitions": [
+      { "from": "Setup", "if": ["PauseIsOver"], "then": "NewHand" },
+      { "from": "NewHand", "if": ["Answered_bj_bet"], "then": "IsAllIn" },
+      { "from": "IsAllIn", "if": ["PlayerChoseAllIn"], "then": "BetAll", "else": "BetChosen" },
+      { "from": "BetChosen", "then": "Deal" },
+      { "from": "BetAll", "then": "Deal" },
+      { "from": "Deal", "if": ["PauseIsOver"], "then": "PlayerCheck" },
+
+      { "from": "PlayerCheck", "if": ["PlayerIsOver21"], "then": "Bust", "else": "Is21" },
+      { "from": "Is21", "if": ["PlayerHas21"], "then": "DealerDraw", "else": "IsFirstDecision" },
+      { "from": "IsFirstDecision", "if": ["PlayerHoldsTwoCards"], "then": "CanDouble", "else": "Ask" },
+      { "from": "CanDouble", "if": ["PlayerHasChipsLeft"], "then": "AskFirst", "else": "Ask" },
+      { "from": "AskFirst", "if": ["Answered_bj_move"], "then": "IsHit" },
+      { "from": "Ask", "if": ["Answered_bj_move"], "then": "IsHit" },
+      { "from": "IsHit", "if": ["PlayerChoseHit"], "then": "Hit", "else": "IsDouble" },
+      { "from": "Hit", "if": ["PauseIsOver"], "then": "PlayerCheck" },
+      { "from": "IsDouble", "if": ["PlayerChoseDouble"], "then": "Double", "else": "DealerDraw" },
+      { "from": "Double", "if": ["PauseIsOver"], "then": "DoubleCheck" },
+      { "from": "DoubleCheck", "if": ["PlayerIsOver21"], "then": "Bust", "else": "DealerDraw" },
+
+      { "from": "DealerDraw", "if": ["PauseIsOver"], "then": "DealerCheck" },
+      { "from": "DealerCheck", "if": ["DealerHas17OrMore"], "then": "IsDealerBust", "else": "DealerDraw" },
+      { "from": "IsDealerBust", "if": ["DealerIsOver21"], "then": "PlayerWins", "else": "IsHigher" },
+      { "from": "IsHigher", "if": ["PlayerIsHigher"], "then": "PlayerWins", "else": "IsEqual" },
+      { "from": "IsEqual", "if": ["TotalsAreEqual"], "then": "Push", "else": "HouseWins" },
+
+      { "from": "Bust", "if": ["Answered_bj_next"], "then": "Cleanup" },
+      { "from": "PlayerWins", "if": ["Answered_bj_next"], "then": "Cleanup" },
+      { "from": "HouseWins", "if": ["Answered_bj_next"], "then": "Cleanup" },
+      { "from": "Push", "if": ["Answered_bj_next"], "then": "Cleanup" },
+      { "from": "Cleanup", "if": ["PauseIsOver"], "then": "IsBroke" },
+      { "from": "IsBroke", "if": ["PlayerHasNoChips"], "then": "Broke", "else": "IsGoal" },
+      { "from": "IsGoal", "if": ["PlayerReachedTheGoal"], "then": "Goal", "else": "IsLastHand" },
+      { "from": "IsLastHand", "if": ["AllHandsPlayed"], "then": "OutOfHands", "else": "NewHand" },
+      { "from": "Broke" },
+      { "from": "Goal" },
+      { "from": "OutOfHands" }
+    ]
+  },
+
+  "definition": {
+    "id": "Blackjack_GlobalInfo",
+    "fields": {
+      "GameName": "Blackjack",
+      "AvatarPrefabPath": "BlackjackPlayer",
+      "MaxPlayerCount": 1,
+      "DeckPerPlayer": 1,
+      "EnableLocalMultiplayer": false,
+      "LocalHands": "OwnSeatOnly",
+      "Tiles": ["Blackjack_Shoe"],
+      "SystemDecks": ["deal:Core/CommonSO/BasicDeckSO.asset", "deal:Core/CommonSO/BasicDeckSO.asset"],
+      "PlayerDecks": [],
+      "cardPrefabPath": "item_Card",
+      "stateMachine": "Blackjack_Flow"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using UnityEngine;
 
 namespace Mustaverse.DEAL.FSM
@@ -10,6 +11,9 @@ namespace Mustaverse.DEAL.FSM
     [CreateAssetMenu(
         menuName = "DEAL/FSM/System Property/Alive Player Count",
         fileName = "AlivePlayerCountProvider")]
+    [DealBlock(DealBlockIntent.Data,
+        "Supplies the number of players who have not been eliminated.",
+        "提供還沒被淘汰的玩家人數。")]
     public class AlivePlayerCountProviderSO : SystemPropertyProviderSO
     {
         public override GenericProperty Resolve(DealFSM smc)

@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using System;
 using Mustaverse.DEAL.Poker;
 using System.Collections.Generic;
@@ -15,8 +16,15 @@ namespace Mustaverse.DEAL.Modifier
     [CreateAssetMenu(fileName = "NumberMatchCondition",
                      menuName = "DEAL/Modifier/Condition/Number Match")]
     [Serializable]
-    public class NumberMatchCondition : ModifierCondition
+    [DealBlock(DealBlockIntent.Evaluate,
+        "Looks only at the cards handed to this trait: true when enough share a number (a chosen one, or the most common), and narrows the effect's targets to those cards.",
+        "只看交給這個特性的牌：同一點數（指定的，或張數最多的）達到所需張數時成立，並把效果的目標縮小成這些牌。")]
+    public partial class NumberMatchCondition : ModifierCondition
     {
+        public override string Describe() => requiredNumber > 0
+            ? DealText.Pick($"at least {minStack} cards of number {requiredNumber}", $"點數 {requiredNumber} 至少 {minStack} 張")
+            : DealText.Pick($"at least {minStack} cards of the same number", $"同點數至少 {minStack} 張");
+
         [Tooltip("Required number. 0 = any number — picks the most frequent (ties → lowest number).")]
         [SerializeField] private int requiredNumber = 0;
 

@@ -162,6 +162,8 @@ namespace Mustaverse.DEAL
                 if (!payload.receiverViewIds.Contains(DealEngine.Instance.LocalAvatarId)) return;
             }
 
+            DealNotices.RaiseEventReceived(eventType, payload, data);
+
             if (!_eventListeners.TryGetValue(eventType.ToString(), out var listeners)) return;
             foreach (var listener in listeners)
             {

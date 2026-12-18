@@ -100,7 +100,14 @@ namespace Mustaverse.DEAL.Core.Editor
             EditorGUILayout.BeginVertical();
             
             EditorGUILayout.Space(8);
-            
+
+            // The Design Board reads the same game in plain sentences and can check it for mistakes.
+            if (GUILayout.Button("Open the Design Board  —  開啟設計板", GUILayout.Height(24)))
+            {
+                Mustaverse.DEAL.EditorTools.DealDesignBoardWindow.Open();
+            }
+            EditorGUILayout.Space(4);
+
             // 主標籤頁導航
             selectedMainTab = GUILayout.Toolbar(selectedMainTab, mainTabNames);
             EditorGUILayout.Space(5);

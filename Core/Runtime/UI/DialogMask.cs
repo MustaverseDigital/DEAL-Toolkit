@@ -14,6 +14,9 @@ namespace Mustaverse.DEAL.UI
         private float fadeDuration = 0.5f;
         
         private Coroutine _currentFadeCoroutine;
+
+        /// <summary> The colour the screen fades to behind a dialog (its alpha is how dark). </summary>
+        public Color MaskColor { get => maskColor; set => maskColor = value; }
         
         public void ShowMask()
         {

@@ -19,8 +19,11 @@ namespace Mustaverse.DEAL
         {
             get
             {
-                // Prevent creating new instances during application quit or when not playing
-                if (_applicationIsQuitting || !Application.isPlaying)
+                // 只有「真的沒在跑」才短路。原本連 _applicationIsQuitting 也短路,
+                // 而 WebGL 切分頁就會設起那個旗標(頁面沒關、遊戲還在跑),
+                // 於是這個 getter 從此只回傳過期的 _instance(通常是 null)——
+                // 教學看門狗因此取不到 FSM,回報裡的 lastAction 永遠是空的。
+                if (!Application.isPlaying)
                 {
                     return _instance;
                 }
@@ -206,8 +209,14 @@ namespace Mustaverse.DEAL
 
         private void Awake()
         {
-            // Don't initialize if application is quitting
-            if (_applicationIsQuitting || !Application.isPlaying)
+            // 見 ViewManager.Awake 的說明:WebGL 上 OnApplicationQuit 在切分頁時就會
+            // 送出,頁面卻沒關、遊戲繼續跑。這個旗標原本只設不清,之後每次載入場景
+            // 都會被這裡的 early-return 擋掉 —— 引擎不啟動、FSM 不啟動,
+            // 表現就是「教學卡在 TutorialStart,而且不是每次都中」。
+            // 新的 DealEngine 正在 Awake 就證明應用還活著。
+            _applicationIsQuitting = false;
+
+            if (!Application.isPlaying)
             {
                 return;
             }
@@ -243,6 +252,12 @@ namespace Mustaverse.DEAL
             {
                 NetworkEventSystem.DetachListener(EventType.STATE_EVENT, this);
                 _instance = null;
+            }
+            else
+            {
+                // 非 singleton 的那一份也可能註冊過(場景切換競態),不解除會留下
+                // 指向已銷毀物件的 listener。
+                NetworkEventSystem.DetachListener(EventType.STATE_EVENT, this);
             }
         }
 

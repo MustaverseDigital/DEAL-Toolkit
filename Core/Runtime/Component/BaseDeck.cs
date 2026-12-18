@@ -75,7 +75,16 @@ namespace Mustaverse.DEAL
         public override void OnCardClaimed(BaseCard c)
         {
             cardPool.Add(c);
+            c.RefreshFace();
             OnRefreshData(force: true);
+        }
+
+        /// <summary> Redraw every card of this pile face up or face down, as this screen should show it now. </summary>
+        public void RefreshFaces()
+        {
+            if (cardPool == null) return;
+            foreach (var card in cardPool)
+                if (card != null) card.RefreshFace();
         }
 
         public override void OnCardCleared(BaseCard c)
@@ -123,7 +132,9 @@ namespace Mustaverse.DEAL
                 }
             }
 
-            if (executor.IsAI)
+            // A computer player only stands in for a pick a person would make by hand. Rules that pick
+            // by themselves (from the top, at random, all) run the same for every executor.
+            if (executor.IsAI && cardChoice.rule == CardChoiceRule.Specific)
             {
                 if (!_newSelectionRegistered)
                 {
@@ -306,6 +317,26 @@ namespace Mustaverse.DEAL
         public override int GetSize()
         {
             return cardPool.Count;
+        }
+
+        /// <summary>
+        /// Removes every card except the newest <paramref name="keepNewest"/> and returns what the removed
+        /// cards were, so a card source can deal them again. Cards whose data is hidden here are removed
+        /// but not returned.
+        /// </summary>
+        public List<CardSO> RecycleOldest(int keepNewest = 0)
+        {
+            var recycled = new List<CardSO>();
+            var removeCount = Mathf.Max(0, cardPool.Count - Mathf.Max(0, keepNewest));
+            for (var i = 0; i < removeCount; i++)
+            {
+                var card = cardPool[i];
+                if (card == null) continue;
+                if (card.CardSO != null && !HiddenCardSO.IsHidden(card.CardSO)) recycled.Add(card.CardSO);
+                NetworkEventSystem.Destroy(card.gameObject);
+            }
+            cardPool.RemoveRange(0, removeCount);
+            return recycled;
         }
 
         public void ClearPool()

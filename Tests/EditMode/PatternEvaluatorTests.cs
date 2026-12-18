@@ -195,7 +195,9 @@ namespace Mustaverse.DEAL.Tests
         [Test]
         public void NumberChain_TieBreak_LowestStart()
         {
-            // Two runs of length 3: {1,2,3} and {6,7,8}. Lowest start (1) wins.
+            // Two runs of length 3: {1,2,3} and {6,7,8}.
+            // V2 (one match per group): BOTH runs are reported; TryGetBest still
+            // returns the lowest-start one on equal stacks (list ordering).
             var hand = Hand(
                 (GlobalEnum.PokerSuit.Spade, 1),
                 (GlobalEnum.PokerSuit.Heart, 2),
@@ -210,11 +212,11 @@ namespace Mustaverse.DEAL.Tests
             Assert.AreEqual(1, chain.Key);
             Assert.AreEqual(3, chain.StackCount);
 
-            // Only the single longest chain is reported.
+            // V2: every disjoint run is its own group.
             int chainCount = 0;
             foreach (var m in result.Matches)
                 if (m.Type == PatternType.NumberChain) chainCount++;
-            Assert.AreEqual(1, chainCount);
+            Assert.AreEqual(2, chainCount);
         }
 
         [Test]
@@ -236,9 +238,11 @@ namespace Mustaverse.DEAL.Tests
         }
 
         [Test]
-        public void NumberChain_DuplicateNumbers_CardCountExceedsStackCount()
+        public void NumberChain_DuplicateNumbers_OneGroupUsesOneCardPerNumber()
         {
-            // Distinct chain 3-4-5 (length 3), but number 4 appears twice → CardCount 4.
+            // Distinct chain 3-4-5, number 4 appears twice. V2 (one match per group):
+            // multiplicity = min count across the run = 1, so ONE group using one card
+            // per number (CardCount == StackCount == 3); the spare 4 joins no chain group.
             var hand = Hand(
                 (GlobalEnum.PokerSuit.Spade, 3),
                 (GlobalEnum.PokerSuit.Heart, 4),
@@ -250,8 +254,12 @@ namespace Mustaverse.DEAL.Tests
             Assert.IsTrue(result.TryGetBest(PatternType.NumberChain, out var chain));
             Assert.AreEqual(3, chain.Key);
             Assert.AreEqual(3, chain.StackCount);
-            Assert.AreEqual(4, chain.CardCount);
-            Assert.Greater(chain.CardCount, chain.StackCount);
+            Assert.AreEqual(3, chain.CardCount);
+
+            int chainGroups = 0;
+            foreach (var m in result.Matches)
+                if (m.Type == PatternType.NumberChain && m.StackCount >= 3) chainGroups++;
+            Assert.AreEqual(1, chainGroups);
         }
 
         [Test]

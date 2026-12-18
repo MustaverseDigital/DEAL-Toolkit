@@ -11,7 +11,7 @@ namespace Mustaverse.DEAL.Status
     /// Central manager for all active status effects in a battle.
     /// One per battle. Handles adding, removing, triggering, and ticking statuses.
     /// </summary>
-    public class StatusManager : MonoBehaviour
+    public partial class StatusManager : MonoBehaviour
     {
         private static StatusManager _instance;
         public static StatusManager Instance
@@ -31,6 +31,13 @@ namespace Mustaverse.DEAL.Status
 
         // Temp list to avoid modification during iteration
         private readonly List<StatusInstance> _expiredBuffer = new List<StatusInstance>();
+
+        // True from the OnPlayerTurnEnd trigger until the round-end tick. Statuses added
+        // in that window (the enemy's turn) get SkipNextTick so the tick that follows
+        // seconds later doesn't count as one of their rounds.
+        private bool _playerTurnEnded;
+        /// <summary>True while the current round's player turn is over (enemy turn / round end).</summary>
+        public bool PlayerTurnEnded => _playerTurnEnded;
 
         /// <summary>Read-only access to all active statuses.</summary>
         public IReadOnlyList<StatusInstance> ActiveStatuses => _activeStatuses;
@@ -54,18 +61,58 @@ namespace Mustaverse.DEAL.Status
         {
             if (_instance != null && _instance != this) { Destroy(this); return; }
             _instance = this;
+            _warnedMissing.Clear();
         }
+
+        // ─── Missing manager ─────────────────────────────────────────────
+
+        private static readonly HashSet<string> _warnedMissing = new HashSet<string>();
+
+        /// <summary>
+        /// The manager of the scene, or null after a warning that says what does nothing without one.
+        /// Blocks that apply, trigger, tick or count statuses call this instead of reading
+        /// <see cref="Instance"/>, so a scene without a manager is reported instead of silently
+        /// doing nothing. Each caller warns once, until a manager appears.
+        /// </summary>
+        /// <param name="who">The block or code path asking, named in the warning.</param>
+        public static StatusManager Require(string who)
+        {
+            var manager = Instance;
+            if (manager != null) return manager;
+            if (_warnedMissing.Add(who ?? string.Empty))
+                DealLogger.LogWarning(LogCategory.GameLogic, MissingMessage(who));
+            return null;
+        }
+
+        /// <summary>The warning <see cref="Require"/> gives.</summary>
+        public static string MissingMessage(string who) =>
+            $"{who}: there is no StatusManager in the scene, so statuses are not applied, triggered, counted down or counted. " +
+            "Add a StatusManager component to any object in the scene (a table made by the default table builder has one).";
+
+        /// <summary>Lets every caller warn again, e.g. between tests or after a manager was removed.</summary>
+        public static void ForgetMissingWarnings() => _warnedMissing.Clear();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => _warnedMissing.Clear();
 
         private void OnDestroy()
         {
             if (_instance == this) _instance = null;
         }
 
-        /// <summary>Reset for a new battle.</summary>
+        /// <summary>
+        /// Reset for a new battle. Every active status goes out through the normal
+        /// removal path so listeners (buff bars) drop their icons and effects that
+        /// undo themselves on expire (e.g. an attack-strength buff on an enemy that
+        /// survives a restart) are reversed — a silent list clear left both behind.
+        /// </summary>
         public void ResetAll()
         {
+            for (int i = _activeStatuses.Count - 1; i >= 0; i--)
+                RemoveStatus(_activeStatuses[i]);
             _activeStatuses.Clear();
             _battleCounter.ResetAll();
+            _playerTurnEnded = false;
         }
 
         // ─── Add / Remove ────────────────────────────────────────────────
@@ -73,7 +120,14 @@ namespace Mustaverse.DEAL.Status
         /// <summary>
         /// Add a status effect to a target. Handles stacking and persistence lookup.
         /// </summary>
-        public StatusInstance AddStatus(StatusSO effect, CardSO sourceCardSO, BaseCard sourceCard, ICombatant target, int stacks = 1)
+        /// <param name="deferUiEvent">
+        /// When true the instance is live immediately (it triggers, ticks and mitigates
+        /// like any other) but <see cref="OnStatusApplied"/> is held until
+        /// <see cref="RevealStatus"/> — for callers that want the icon to appear in
+        /// step with a later animation. Never delay the logic for the sake of the icon:
+        /// a status applied after the scoring phases have run does nothing this round.
+        /// </param>
+        public StatusInstance AddStatus(StatusSO effect, CardSO sourceCardSO, BaseCard sourceCard, ICombatant target, int stacks = 1, bool deferUiEvent = false)
         {
             if (effect == null || target == null) return null;
 
@@ -90,26 +144,34 @@ namespace Mustaverse.DEAL.Status
                 if (addAmount > 0)
                 {
                     existing.CurrentStacks += addAmount;
-                    existing.SourceCard = sourceCard; // Update to latest card instance
-                    // Refresh duration on re-stack
-                    if (effect.Duration > 0) existing.RemainingDuration = effect.Duration;
-
                     FillContext(existing);
                     effect.OnStack(_sharedContext, addAmount);
-                    OnStatusStacked?.Invoke(existing, addAmount);
                 }
-
+                // Re-applying always restarts the clock, stacked or capped. The reset used
+                // to live inside the "a stack was added" branch, so once a status sat at
+                // MaxStacks a replay of the same card changed nothing — the icon kept
+                // counting down as if the card had not been played.
+                existing.SourceCard = sourceCard; // Update to latest card instance
+                if (effect.Duration > 0)
+                {
+                    existing.RemainingDuration = effect.Duration;
+                    existing.SkipNextTick = _playerTurnEnded;
+                }
+                if (deferUiEvent) existing.UiRefreshPending = true;
+                else if (addAmount > 0) OnStatusStacked?.Invoke(existing, addAmount);
+                else OnStatusRefreshed?.Invoke(existing);
                 DealLogger.Log(LogCategory.GameLogic,
-                    $"StatusManager: Stacked {effect.name} to {existing.CurrentStacks} on {target.RuntimeId}");
+                    $"StatusManager: {(addAmount > 0 ? "Stacked" : "Refreshed (at max stacks)")} {effect.name} to {existing.CurrentStacks} on {target.RuntimeId}, dur={existing.RemainingDuration}");
                 return existing;
             }
-
             if (existing != null && !effect.Stackable)
             {
                 // Refresh duration for non-stackable
                 existing.RemainingDuration = effect.Duration;
+                existing.SkipNextTick = _playerTurnEnded && effect.Duration > 0;
                 existing.SourceCard = sourceCard;
-                OnStatusRefreshed?.Invoke(existing);
+                if (deferUiEvent) existing.UiRefreshPending = true;
+                else OnStatusRefreshed?.Invoke(existing);
                 DealLogger.Log(LogCategory.GameLogic,
                     $"StatusManager: Refreshed {effect.name} on {target.RuntimeId}");
                 return existing;
@@ -118,7 +180,11 @@ namespace Mustaverse.DEAL.Status
             // New instance
             var instance = new StatusInstance(effect, sourceCardSO, sourceCard, target)
             {
-                CurrentStacks = stacks
+                CurrentStacks = stacks,
+                // Applied during the enemy's turn: the round-end tick is imminent and
+                // would eat a round the status never got to act in.
+                SkipNextTick = _playerTurnEnded && effect.Duration > 0,
+                UiPending = deferUiEvent
             };
             _activeStatuses.Add(instance);
 
@@ -128,10 +194,53 @@ namespace Mustaverse.DEAL.Status
             effect.OnApply(_sharedContext, _commandBuffer);
             ExecuteCommands();
 
-            OnStatusApplied?.Invoke(instance);
+            if (!deferUiEvent) OnStatusApplied?.Invoke(instance);
             DealLogger.Log(LogCategory.GameLogic,
                 $"StatusManager: Applied {effect.name} ({stacks} stacks, dur={effect.Duration}) to {target.RuntimeId}");
             return instance;
+        }
+
+        /// <summary>
+        /// Announce a status that was added with <c>deferUiEvent</c>: fires
+        /// <see cref="OnStatusApplied"/> once. No-op if it was never pending, or has
+        /// already been removed.
+        /// </summary>
+        public void RevealStatus(StatusInstance instance)
+        {
+            if (instance == null || !_activeStatuses.Contains(instance)) return;
+            if (!instance.UiPending)
+            {
+                if (instance.UiRefreshPending)
+                {
+                    instance.UiRefreshPending = false;
+                    OnStatusRefreshed?.Invoke(instance);
+                }
+                return;
+            }
+            instance.UiPending = false;
+            instance.UiRefreshPending = false;
+            OnStatusApplied?.Invoke(instance);
+        }
+
+        /// <summary>
+        /// Reveal every pending instance of <paramref name="effect"/> on <paramref name="owner"/>.
+        /// For callers whose payload crossed a serialization boundary and no longer holds
+        /// the instance reference (the view queue's payloads are JSON round-tripped).
+        /// Returns true if anything was revealed.
+        /// </summary>
+        public bool RevealPending(StatusSO effect, ICombatant owner)
+        {
+            if (effect == null) return false;
+            bool any = false;
+            for (int i = 0; i < _activeStatuses.Count; i++)
+            {
+                var inst = _activeStatuses[i];
+                if ((!inst.UiPending && !inst.UiRefreshPending) || inst.Effect != effect) continue;
+                if (owner != null && !ReferenceEquals(inst.Owner, owner)) continue;
+                RevealStatus(inst);
+                any = true;
+            }
+            return any;
         }
 
         /// <summary>Remove a specific status instance.</summary>
@@ -163,10 +272,15 @@ namespace Mustaverse.DEAL.Status
         // ─── Trigger / Tick ──────────────────────────────────────────────
 
         /// <summary>
-        /// Trigger all statuses matching the given phase. Called by ProcessStatusAction.
+        /// Trigger all statuses matching the given phase. Called by TriggerStatusesAction.
         /// </summary>
         public void TriggerStatuses(string phase)
         {
+            // The player's turn is over for this round; anything applied from here until
+            // TickAll (the enemy's turn) must not be charged for this round.
+            if (string.Equals(phase, StatusPhases.OnPlayerTurnEnd, StringComparison.Ordinal))
+                _playerTurnEnded = true;
+
             // Sort by priority (lower = earlier)
             _activeStatuses.Sort((a, b) => a.Effect.Priority.CompareTo(b.Effect.Priority));
 
@@ -182,10 +296,11 @@ namespace Mustaverse.DEAL.Status
                 if (!inst.Effect.ShouldTrigger(_sharedContext)) continue;
                 inst.Effect.OnTrigger(_sharedContext, _commandBuffer);
 
-                // Remove immediately after the final active trigger to avoid the status
-                // lingering with RemainingDuration == 0 for an extra round. Permanent
-                // statuses (-1) are excluded; duration == 0 is the "instant" form.
-                if (inst.RemainingDuration >= 0 && inst.RemainingDuration <= 1)
+                // Only the instant form (duration 0) leaves right after firing. A timed
+                // status stays for the whole round it acts in — its icon reads "1" until
+                // the round-end tick takes it to 0 — so what the player sees and what is
+                // still in effect never disagree. Permanent statuses (-1) never leave here.
+                if (inst.RemainingDuration == 0)
                 {
                     _expiredBuffer.Add(inst);
                 }
@@ -227,6 +342,7 @@ namespace Mustaverse.DEAL.Status
             }
 
             _battleCounter.Increment("rounds_played");
+            _playerTurnEnded = false;
         }
 
         // ─── Queries ─────────────────────────────────────────────────────

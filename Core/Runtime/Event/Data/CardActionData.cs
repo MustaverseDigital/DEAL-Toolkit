@@ -37,12 +37,31 @@ namespace Mustaverse.DEAL
 
         /// <summary>
         /// Optional payload for the "ApplyStatus" actionType. The view manager
-        /// plays the source card's apply-status feedback first, then calls
-        /// <c>StatusManager.AddStatus</c> so the buff icon pops in lockstep
-        /// with the card jump rather than appearing before the visual.
+        /// plays the source card's feedback and reveals the already-applied
+        /// status icon when the incoming light reaches its reserved UI slot.
         /// </summary>
         public StatusSO statusToApply;
+        /// <summary>
+        /// The already-applied instance whose icon this action reveals. When set, the
+        /// view handler calls <c>StatusManager.RevealStatus</c> instead of AddStatus —
+        /// the status has been live since the modifier ran, so it acts this round.
+        /// </summary>
+        /// <remarks>
+        /// Not serialized: local payloads are JSON round-tripped before delivery, so
+        /// this is null on the receiving side. Handlers resolve the matching
+        /// active instance using the status, owner and source-card identity.
+        /// </remarks>
+        [System.NonSerialized] public StatusInstance statusInstance;
+        /// <summary>
+        /// True when the status was already applied by the modifier and this action
+        /// only reveals its icon. Survives the JSON round-trip (unlike the instance
+        /// reference), so a handler must never fall back to applying again — on a
+        /// replay the instance is not pending, and a second apply would stack twice.
+        /// </summary>
+        public bool statusAlreadyApplied;
         public CardHolder statusHolder;
+        /// <summary>Owner identity for status arrivals on combatants without a CardHolder.</summary>
+        public string statusOwnerRuntimeId;
         public CardSO statusSourceCardSO;
         public int statusStacks = 1;
 
@@ -86,4 +105,4 @@ namespace Mustaverse.DEAL
             this.actionType = "";
         }
     }
-} 
+}

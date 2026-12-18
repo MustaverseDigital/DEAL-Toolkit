@@ -1,0 +1,728 @@
+/* DealComponents — every rule of DEAL's shared editor components.
+   Colours, corner radius and border width come only from theme variables (DealTheme_*.uss).
+   Spacing and type sizes live here, so every theme lays out the same.
+   Borders and radii are written per side: those are the forms Unity reads a var() in. */
+
+/* ── root: the attached panel carries its own ground in every theme ── */
+.deal-root {
+    background-color: var(--deal-bg);
+    color: var(--deal-text);
+    font-size: 12px;
+}
+
+/* ── page (scroll view) and layout helpers ── */
+.deal-page {
+    flex-grow: 1;
+}
+.deal-page__content {
+    padding: 16px 20px 28px 20px;
+}
+.deal-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 10px 20px 2px 20px;
+    border-bottom-width: var(--deal-border);
+    border-bottom-color: var(--deal-line-2);
+    background-color: var(--deal-surface);
+}
+/* ── text ── */
+.deal-text {
+    color: var(--deal-text);
+    white-space: normal;
+    padding: 0;
+    margin: 0;
+}
+.deal-text--title {
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+.deal-text--secondary {
+    color: var(--deal-text-2);
+}
+.deal-text--label {
+    color: var(--deal-label);
+    font-size: 10px;
+    letter-spacing: 1.2px;
+}
+
+/* ── buttons: primary, secondary, quiet ── */
+.deal-button {
+    padding: 5px 14px 5px 14px;
+    min-height: 26px;
+    font-size: 12px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    background-image: none;
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-button--primary {
+    background-color: var(--deal-primary);
+    border-top-color: var(--deal-primary);
+    border-right-color: var(--deal-primary);
+    border-bottom-color: var(--deal-primary);
+    border-left-color: var(--deal-primary);
+    color: var(--deal-on-solid);
+}
+.deal-button--primary:hover {
+    opacity: 0.88;
+}
+.deal-button--primary:active {
+    opacity: 0.72;
+}
+.deal-button--secondary {
+    background-color: var(--deal-surface);
+    border-top-color: var(--deal-line);
+    border-right-color: var(--deal-line);
+    border-bottom-color: var(--deal-line);
+    border-left-color: var(--deal-line);
+    color: var(--deal-text);
+}
+.deal-button--secondary:hover {
+    background-color: var(--deal-raised);
+    border-top-color: var(--deal-accent);
+    border-right-color: var(--deal-accent);
+    border-bottom-color: var(--deal-accent);
+    border-left-color: var(--deal-accent);
+}
+.deal-button--secondary:active {
+    background-color: var(--deal-bg);
+}
+.deal-button--quiet {
+    background-color: transparent;
+    border-top-color: transparent;
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+    color: var(--deal-text-2);
+}
+.deal-button--quiet:hover {
+    color: var(--deal-accent);
+}
+.deal-button--quiet:active {
+    color: var(--deal-text);
+}
+.deal-button:disabled {
+    opacity: 0.38;
+}
+
+/* ── segmented choice (theme / language pickers) ── */
+.deal-segmented {
+    flex-direction: row;
+    align-items: center;
+}
+.deal-segmented__caption {
+    margin-right: 8px;
+}
+.deal-segmented__option {
+    margin: 0 0 0 -1px;
+    padding: 4px 12px 4px 12px;
+    min-height: 24px;
+    font-size: 11px;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+    background-image: none;
+    background-color: var(--deal-bg);
+    color: var(--deal-text-2);
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-color: var(--deal-line);
+    border-right-color: var(--deal-line);
+    border-bottom-color: var(--deal-line);
+    border-left-color: var(--deal-line);
+}
+.deal-segmented__option--first {
+    margin-left: 0;
+    border-top-left-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-segmented__option--last {
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+}
+.deal-segmented__option:hover {
+    color: var(--deal-text);
+}
+.deal-segmented__option--selected {
+    background-color: var(--deal-raised);
+    color: var(--deal-accent);
+    -unity-font-style: bold;
+    border-top-color: var(--deal-accent);
+    border-right-color: var(--deal-accent);
+    border-bottom-color: var(--deal-accent);
+    border-left-color: var(--deal-accent);
+}
+
+/* ── tags ── */
+.deal-tag {
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    padding: 2px 8px 2px 7px;
+    min-height: 20px;
+    background-color: var(--deal-bg);
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-color: var(--deal-line);
+    border-right-color: var(--deal-line);
+    border-bottom-color: var(--deal-line);
+    border-left-color: var(--deal-line);
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-tag__dot {
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+.deal-tag__mark {
+    width: 10px;
+    height: 10px;
+    margin-right: 5px;
+    flex-shrink: 0;
+}
+.deal-tag__text {
+    font-size: 10px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+    color: var(--deal-text);
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
+}
+.deal-tag--neutral .deal-tag__text {
+    color: var(--deal-text-2);
+}
+.deal-tag--open .deal-tag__dot {
+    background-color: var(--deal-text);
+}
+.deal-tag--paid {
+    border-top-color: var(--deal-paid);
+    border-right-color: var(--deal-paid);
+    border-bottom-color: var(--deal-paid);
+    border-left-color: var(--deal-paid);
+}
+.deal-tag--paid .deal-tag__text {
+    color: var(--deal-paid);
+}
+.deal-tag--paid .deal-tag__mark {
+    color: var(--deal-paid);
+}
+.deal-tag--flow .deal-tag__dot { background-color: var(--deal-flow); }
+.deal-tag--value .deal-tag__dot { background-color: var(--deal-value); }
+.deal-tag--card .deal-tag__dot { background-color: var(--deal-card); }
+.deal-tag--status .deal-tag__dot { background-color: var(--deal-status); }
+.deal-tag--problem .deal-tag__dot { background-color: var(--deal-problem); }
+
+/* ── card ── */
+.deal-card {
+    padding: 14px 16px 8px 16px;
+    margin-bottom: 12px;
+    background-color: var(--deal-surface);
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-color: var(--deal-line);
+    border-right-color: var(--deal-line);
+    border-bottom-color: var(--deal-line);
+    border-left-color: var(--deal-line);
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-card__label {
+    color: var(--deal-label);
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    white-space: normal;
+    padding: 0;
+    margin: 0 0 10px 0;
+}
+
+/* ── section label ── */
+.deal-section {
+    flex-direction: row;
+    align-items: center;
+    margin: 18px 0 10px 0;
+}
+.deal-section__text {
+    color: var(--deal-label);
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0 12px 0 0;
+    flex-shrink: 0;
+}
+.deal-section__line {
+    flex-grow: 1;
+    height: 1px;
+    background-color: var(--deal-line);
+}
+
+/* ── locked row (a paid feature seen from the open edition) ── */
+.deal-locked {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 9px 12px 9px 12px;
+    background-color: var(--deal-bg);
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-color: var(--deal-line-2);
+    border-right-color: var(--deal-line-2);
+    border-bottom-color: var(--deal-line-2);
+    border-left-color: var(--deal-line-2);
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-locked__mark {
+    width: 12px;
+    height: 12px;
+    margin: 2px 10px 0 0;
+    flex-shrink: 0;
+    color: var(--deal-paid);
+}
+.deal-locked__body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+.deal-locked__title {
+    color: var(--deal-text-2);
+    opacity: 0.7;
+    white-space: normal;
+    padding: 0;
+    margin: 0 0 3px 0;
+}
+.deal-locked__adds {
+    color: var(--deal-paid);
+    font-size: 11px;
+    white-space: normal;
+    padding: 0;
+    margin: 0;
+}
+
+/* ── value readout (a number on a solid plate) ── */
+.deal-readout {
+    min-width: 92px;
+    padding: 6px 12px 7px 12px;
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-readout__label {
+    color: var(--deal-on-solid);
+    opacity: 0.78;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
+}
+.deal-readout__number {
+    color: var(--deal-on-solid);
+    font-size: 22px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
+}
+.deal-readout--flow { background-color: var(--deal-flow); }
+.deal-readout--value { background-color: var(--deal-value); }
+.deal-readout--card { background-color: var(--deal-card); }
+.deal-readout--status { background-color: var(--deal-status); }
+.deal-readout--problem { background-color: var(--deal-problem); }
+.deal-readout--paid { background-color: var(--deal-paid); }
+/* gold is light in every theme: dark text reads on it whatever --deal-on-solid is */
+.deal-readout--paid .deal-readout__label,
+.deal-readout--paid .deal-readout__number {
+    color: var(--deal-bg);
+}
+
+/* ── notice row ── */
+.deal-notice {
+    flex-direction: row;
+    align-items: stretch;
+    background-color: var(--deal-raised);
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+    overflow: hidden;
+}
+.deal-notice__bar {
+    width: 3px;
+    flex-shrink: 0;
+    background-color: var(--deal-text-2);
+}
+.deal-notice__mark {
+    width: 12px;
+    height: 12px;
+    margin: 9px 0 0 10px;
+    flex-shrink: 0;
+    color: var(--deal-text-2);
+}
+.deal-notice__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    color: var(--deal-text);
+    white-space: normal;
+    padding: 0;
+    margin: 7px 12px 8px 9px;
+}
+.deal-notice--ok .deal-notice__bar { background-color: var(--deal-status); }
+.deal-notice--ok .deal-notice__mark { color: var(--deal-status); }
+.deal-notice--problem .deal-notice__bar { background-color: var(--deal-problem); }
+.deal-notice--problem .deal-notice__mark { color: var(--deal-problem); }
+
+/* ── drawn marks (lock, check, alert, info) take the colour of their own `color` ── */
+.deal-mark {
+    width: 12px;
+    height: 12px;
+}
+
+/* ── tiles: blocks side by side that wrap (one per group of a table) ── */
+.deal-tiles {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+.deal-tiles > * {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 300px;
+    min-width: 250px;
+    margin: 0 10px 10px 0;
+}
+/* the block whose turn it is */
+.deal-card--marked {
+    border-top-color: var(--deal-accent);
+    border-right-color: var(--deal-accent);
+    border-bottom-color: var(--deal-accent);
+    border-left-color: var(--deal-accent);
+    border-left-width: var(--deal-border-strong);
+}
+
+/* ── chips: cards and stored values ── */
+.deal-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.deal-chip {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 21px;
+    padding: 1px 6px 1px 6px;
+    margin: 0 4px 4px 0;
+    font-size: 12px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    background-image: none;
+    background-color: var(--deal-raised);
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-color: var(--deal-line);
+    border-right-color: var(--deal-line);
+    border-bottom-color: var(--deal-line);
+    border-left-color: var(--deal-line);
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-chip--card {
+    min-width: 30px;
+    -unity-font-style: bold;
+}
+.deal-chip--black { color: var(--deal-suit-black); }
+.deal-chip--red { color: var(--deal-suit-red); }
+.deal-chip--plain { color: var(--deal-text); }
+.deal-chip--unknown {
+    color: var(--deal-text-2);
+    background-color: var(--deal-bg);
+}
+.deal-chip--changed {
+    border-top-color: var(--deal-accent);
+    border-right-color: var(--deal-accent);
+    border-bottom-color: var(--deal-accent);
+    border-left-color: var(--deal-accent);
+    border-top-width: var(--deal-border-strong);
+    border-right-width: var(--deal-border-strong);
+    border-bottom-width: var(--deal-border-strong);
+    border-left-width: var(--deal-border-strong);
+    padding: 0 5px 0 5px;
+}
+.deal-chip__name {
+    color: var(--deal-text-2);
+    font-size: 11px;
+    padding: 0;
+    margin: 0 5px 0 0;
+}
+.deal-chip__value {
+    color: var(--deal-text);
+    -unity-font-style: bold;
+    padding: 0;
+    margin: 0;
+}
+/* a long value wraps inside its chip instead of pushing the chip past the edge */
+.deal-chip--value {
+    flex-shrink: 1;
+    max-width: 100%;
+}
+.deal-chip--value > .deal-chip__value {
+    flex-shrink: 1;
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+.deal-chip__before {
+    color: var(--deal-text-2);
+    font-size: 11px;
+    padding: 0;
+    margin: 0;
+}
+.deal-chip__arrow {
+    color: var(--deal-accent);
+    font-size: 11px;
+    padding: 0;
+    margin: 0 3px 0 3px;
+}
+.deal-chip--changed .deal-chip__value {
+    color: var(--deal-accent);
+}
+.deal-chip--more {
+    color: var(--deal-text-2);
+    background-color: transparent;
+    font-size: 11px;
+}
+.deal-chip--more:hover {
+    color: var(--deal-accent);
+    border-top-color: var(--deal-accent);
+    border-right-color: var(--deal-accent);
+    border-bottom-color: var(--deal-accent);
+    border-left-color: var(--deal-accent);
+}
+
+/* ── badge: a small solid plate for a mode the user must not miss ── */
+.deal-badge {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 2px 8px 2px 8px;
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-badge__text {
+    color: var(--deal-on-solid);
+    font-size: 11px;
+    letter-spacing: 1px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
+}
+.deal-badge--flow { background-color: var(--deal-flow); }
+.deal-badge--value { background-color: var(--deal-value); }
+.deal-badge--card { background-color: var(--deal-card); }
+.deal-badge--status { background-color: var(--deal-status); }
+.deal-badge--problem { background-color: var(--deal-problem); }
+.deal-badge--paid { background-color: var(--deal-paid); }
+.deal-badge--paid .deal-badge__text { color: var(--deal-bg); }
+
+/* ── dots in meaning colours ── */
+.deal-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    background-color: var(--deal-text-2);
+}
+.deal-dot--flow { background-color: var(--deal-flow); }
+.deal-dot--value { background-color: var(--deal-value); }
+.deal-dot--card { background-color: var(--deal-card); }
+.deal-dot--status { background-color: var(--deal-status); }
+.deal-dot--problem { background-color: var(--deal-problem); }
+.deal-dot--paid { background-color: var(--deal-paid); }
+
+/* ── filter chip: a switch with a dot ── */
+.deal-filter {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 22px;
+    padding: 2px 9px 2px 8px;
+    margin: 0;
+    background-image: none;
+    background-color: var(--deal-bg);
+    color: var(--deal-text-2);
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-color: var(--deal-line-2);
+    border-right-color: var(--deal-line-2);
+    border-bottom-color: var(--deal-line-2);
+    border-left-color: var(--deal-line-2);
+    border-top-left-radius: var(--deal-radius);
+    border-top-right-radius: var(--deal-radius);
+    border-bottom-right-radius: var(--deal-radius);
+    border-bottom-left-radius: var(--deal-radius);
+}
+.deal-filter__text {
+    font-size: 11px;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0 0 0 6px;
+}
+.deal-filter .deal-dot {
+    opacity: 0.35;
+}
+.deal-filter:hover {
+    color: var(--deal-text);
+}
+.deal-filter--on {
+    background-color: var(--deal-raised);
+    color: var(--deal-text);
+    border-top-color: var(--deal-line);
+    border-right-color: var(--deal-line);
+    border-bottom-color: var(--deal-line);
+    border-left-color: var(--deal-line);
+}
+.deal-filter--on .deal-dot {
+    opacity: 1;
+}
+
+/* ── list row: one line of a list that can be chosen ── */
+.deal-list-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 22px;
+    padding: 2px 8px 2px 6px;
+    border-left-width: var(--deal-border-strong);
+    border-left-color: transparent;
+}
+.deal-list-row:hover {
+    background-color: var(--deal-raised);
+}
+.deal-list-row--selected {
+    background-color: var(--deal-raised);
+    border-left-color: var(--deal-accent);
+}
+.deal-list-row > * {
+    margin: 0 8px 0 0;
+}
+.deal-list-row__number {
+    width: 46px;
+    flex-shrink: 0;
+    color: var(--deal-text-2);
+    font-size: 11px;
+    -unity-text-align: middle-right;
+    padding: 0;
+}
+.deal-list-row > .deal-text {
+    flex-shrink: 1;
+    flex-grow: 1;
+}
+
+/* ── track: one mark per position, a playhead, an optional window box ── */
+.deal-track {
+    height: 16px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    background-color: var(--deal-bg);
+    color: var(--deal-text-2);
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-color: var(--deal-line-2);
+    border-right-color: var(--deal-line-2);
+    border-bottom-color: var(--deal-line-2);
+    border-left-color: var(--deal-line-2);
+}
+.deal-track--flow { color: var(--deal-flow); }
+.deal-track--value { color: var(--deal-value); }
+.deal-track--card { color: var(--deal-card); }
+.deal-track--status { color: var(--deal-status); }
+.deal-track--problem { color: var(--deal-problem); }
+.deal-track--paid { color: var(--deal-paid); }
+/* an overview strip: marks stay in the background so the window box and playhead stand out */
+.deal-track--quiet { color: var(--deal-line); }
+.deal-track__playhead {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background-color: var(--deal-accent);
+}
+.deal-track__window {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-top-width: var(--deal-border);
+    border-right-width: var(--deal-border);
+    border-bottom-width: var(--deal-border);
+    border-left-width: var(--deal-border);
+    border-top-color: var(--deal-accent);
+    border-right-color: var(--deal-accent);
+    border-bottom-color: var(--deal-accent);
+    border-left-color: var(--deal-accent);
+}
+
+/* ── gaps between children ──
+   Kept last: these must win over the zero margins the components above set on themselves. */
+.deal-bar > * {
+    margin: 0 16px 8px 0;
+}
+.deal-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.deal-row > * {
+    margin: 0 8px 8px 0;
+}
+.deal-stack > * {
+    margin-bottom: 8px;
+}
+.deal-spacer {
+    flex-grow: 1;
+}
+.deal-card > * {
+    margin-bottom: 8px;
+}
+.deal-card > .deal-card__label {
+    margin-bottom: 10px;
+}
+/* a row's children already leave a gap under themselves */
+.deal-card > .deal-row,
+.deal-stack > .deal-row {
+    margin-bottom: 0;
+}

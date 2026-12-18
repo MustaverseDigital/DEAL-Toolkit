@@ -9,8 +9,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a4135baef09a24647a32afc6ad771b9a, type: 3}
+  m_Script: {fileID: 11500000, guid: b318e84c4f1384bfd9dac9239a39ecac, type: 3}
   m_Name: RequestBankerShowCardAction
   m_EditorClassIdentifier: 
   eventName: RequestBankerShowCard
-  response: 
+  text: 

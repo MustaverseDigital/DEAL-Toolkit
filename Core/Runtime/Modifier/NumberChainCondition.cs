@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using System;
 using Mustaverse.DEAL.Poker;
 using System.Collections.Generic;
@@ -17,8 +18,14 @@ namespace Mustaverse.DEAL.Modifier
     [CreateAssetMenu(fileName = "NumberChainCondition",
                      menuName = "DEAL/Modifier/Condition/Number Chain")]
     [Serializable]
-    public class NumberChainCondition : ModifierCondition
+    [DealBlock(DealBlockIntent.Evaluate,
+        "Looks only at the cards handed to this trait: true when they hold a run of consecutive numbers of the chosen length, and narrows the effect's targets to that run.",
+        "只看交給這個特性的牌：裡面有達到指定長度的連號時成立，並把效果的目標縮小成連號裡的牌。")]
+    public partial class NumberChainCondition : ModifierCondition
     {
+        public override string Describe() =>
+            DealText.Pick($"a run of at least {minLength} consecutive numbers", $"連號至少 {minLength} 張");
+
         [Tooltip("Minimum chain length (distinct consecutive numbers) for the condition to pass.")]
         [SerializeField] private int minLength = 3;
 

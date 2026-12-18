@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -25,12 +26,25 @@ namespace Mustaverse.DEAL.Modifier
     /// inverted. A single requirement makes this behave like the single-axis stack conditions, so
     /// this one type covers the whole poker-composite family without bespoke C# per hand.
     ///
-    /// DEAL wording stays suit/number/chain; Aurayale's Element / Rune skin is display-only.
+    /// DEAL wording stays suit/number/chain; a game that names them differently (elements, runes) does so in its display only.
     /// </summary>
     [CreateAssetMenu(fileName = "CompositePatternCondition",
                      menuName = "DEAL/Modifier/Condition/Composite Pattern")]
-    public class CompositePatternCondition : ModifierCondition
+    [DealBlock(DealBlockIntent.Evaluate,
+        "Reads the patterns of the player's last evaluated hand, not the trait's own cards: true when its same-suit, same-number and run requirements are met, all-of or any-of; can be inverted.",
+        "讀玩家最近一次評估的整手牌型，不是這個特性自己檢查的牌：同花色、同點數、連號的需求符合時成立，可設全部或任一，也可反向。")]
+    public partial class CompositePatternCondition : ModifierCondition
     {
+        public override string Describe()
+        {
+            if (!DealText.IsChinese) return DescribeForDesigner();
+            if (requirements == null || requirements.Count == 0) return invert ? "永遠不成立" : "永遠成立";
+            var parts = new List<string>();
+            foreach (var requirement in requirements) parts.Add(requirement != null ? requirement.DescribeZh() : "?");
+            string joined = string.Join(combine == CombineMode.All ? "，且" : " 或 ", parts);
+            return invert ? "不符合（" + joined + "）" : joined;
+        }
+
         /// <summary>How the requirement list is combined.</summary>
         public enum CombineMode
         {
@@ -102,6 +116,23 @@ namespace Mustaverse.DEAL.Modifier
                   .Append("≥").Append(minStack);
                 if (matchKey) sb.Append(" (key=").Append(requiredKey).Append(')');
                 if (!string.IsNullOrEmpty(label)) sb.Append(" [").Append(label).Append(']');
+                return sb.ToString();
+            }
+
+            /// <summary><see cref="Describe"/> in Traditional Chinese: 「同花色 ≥ 3 張 ×2 組」.</summary>
+            public string DescribeZh()
+            {
+                string axis = type switch
+                {
+                    PatternType.SuitMatch => "同花色",
+                    PatternType.NumberMatch => "同點數",
+                    PatternType.NumberChain => "連號",
+                    _ => type.ToString(),
+                };
+                var sb = new StringBuilder();
+                sb.Append(axis).Append(" ≥ ").Append(minStack).Append(" 張");
+                if (Mathf.Max(1, minGroups) > 1) sb.Append(" ×").Append(minGroups).Append(" 組");
+                if (matchKey) sb.Append("（指定 ").Append(requiredKey).Append("）");
                 return sb.ToString();
             }
         }
@@ -178,8 +209,18 @@ namespace Mustaverse.DEAL.Modifier
             return sb.ToString();
         }
 
+        /// <summary>Paid edition: the patterns of the hand being previewed, while a score preview runs.</summary>
+        static partial void PreviewPatterns(ref bool previewing, ref PatternResult patterns);
+
         private static PatternResult ReadLocalPlayerPatterns()
         {
+            // 付費版的預覽走訪中:讀 scope 裡這一手剛評好的圖案,而不是 holder 上
+            // 結算時才會寫入(或殘留上一輪)的屬性。值與結算時寫入的相同。
+            bool previewing = false;
+            PatternResult previewed = null;
+            PreviewPatterns(ref previewing, ref previewed);
+            if (previewing) return previewed;
+
             var engine = DealEngine.Instance;
             if (engine == null || engine.StateMachineComponent == null) return PatternResult.Empty;
 

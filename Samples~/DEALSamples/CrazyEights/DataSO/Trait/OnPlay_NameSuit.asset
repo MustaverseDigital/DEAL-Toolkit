@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a0ad9a00d2243a8a3858f51c3ef1cae, type: 3}
+  m_Name: OnPlay_NameSuit
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.CardTrait.ModifierTraitInfo
+  trait:
+    description:
+      useLocalization: 0
+      key: 
+      rawString: 
+      args: []
+    isStatic: 0
+    type: 0
+    conditionCheckTarget:
+      type: 6
+      specificIndex: 01000000
+      indexOffset: 0
+      subDeckIndex: 0
+    checkScale: 1
+    selectionCount: 1
+    conditions: []
+    effects:
+    - {fileID: 11400000, guid: 7cf9656464d1de24a8b894b4c0ea1847, type: 2}
+    readoutOverride:
+      banner:
+        useLocalization: 0
+        key: 
+        rawString: 
+        args: []
+      left:
+        kind: 
+        text:
+          useLocalization: 0
+          key: 
+          rawString: 
+          args: []
+        textColor: 
+      right:
+        kind: 
+        text:
+          useLocalization: 0
+          key: 
+          rawString: 
+          args: []
+        textColor: 
+    affixProfileOverride:
+      overrideSchools: 0
+      schools: 0
+      overrideOutputs: 0
+      outputs: 0
+    useApplyTarget: 0
+    applyTarget:
+      type: 0
+      specificIndex: 
+      indexOffset: 0
+      subDeckIndex: 0
+    targetsEnemyEntity: 0
+    exclusiveChoiceGroup: 
+    isExclusiveDefault: 1

@@ -2,7 +2,7 @@ namespace Mustaverse.DEAL.Status
 {
     /// <summary>
     /// Shared comparison helper for <see cref="ComparisonOp"/>, so pattern status
-    /// conditions don't each re-implement the switch (mirrors CounterCondition's logic).
+    /// conditions don't each re-implement the switch (mirrors BattleCounterStatusCondition's logic).
     /// </summary>
     public static class ComparisonOpExtensions
     {

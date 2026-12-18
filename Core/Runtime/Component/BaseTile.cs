@@ -19,6 +19,8 @@ namespace Mustaverse.DEAL
         RegenerateFromTemplate,
         /// <summary>Recycle CardSO references from a specific deck (e.g., discard pile).</summary>
         RecycleFromDeck,
+        /// <summary>Do not refill. A draw takes what is left, and the game flow decides what an empty source means.</summary>
+        None,
     }
 
     /// <summary>
@@ -45,10 +47,19 @@ namespace Mustaverse.DEAL
         [Tooltip("The deck to recycle cards from (only used when refillSource = RecycleFromDeck)")]
         protected FSM.ActionActorParams recycleDeckSource;
 
+        [SerializeField]
+        [Tooltip("How many of the newest cards stay on that deck when it is recycled. 1 keeps the top card of a discard pile in play.")]
+        protected int recycleKeepNewest;
+
+        [SerializeField]
+        [Tooltip("When there is nothing to recycle: on = start a fresh copy of the template (old behaviour), off = stay empty.")]
+        protected bool regenerateWhenNothingToRecycle = true;
+
         protected List<BaseCard> cardBuffer;
 
         public virtual void InitCardData(TileSO data)
         {
+            _filledOnce = false;
             tileSO = data;
             cardPool = new List<CardSO>();
             cardBuffer = new List<BaseCard>();
@@ -188,16 +199,20 @@ namespace Mustaverse.DEAL
                 return Array.Empty<BaseCard>();
             }
 
-            if (cardPool.Count < choice.count)
+            // A source that takes a pile back deals the cards it still holds first; the refill only
+            // supplies the rest. Starting over from the template replaces the whole pool, as before.
+            var refillWhenEmpty = _filledOnce && refillSource == TileRefillSource.RecycleFromDeck;
+            if (cardPool.Count < choice.count && !refillWhenEmpty)
             {
                 RepopulateCardPool();
             }
+            var refilled = false;
 
             switch (choice.rule)
             {
                 case CardChoiceRule.FromTop:
                 {
-                    for (var i = 0; i < choice.count && cardPool.Count > 0; i++)
+                    for (var i = 0; i < choice.count && HasCardToDeal(refillWhenEmpty, ref refilled); i++)
                     {
                         var cardData = cardPool[^1];
                         var dealCard = GenerateCard(cardData);
@@ -209,7 +224,7 @@ namespace Mustaverse.DEAL
                 }
                 case CardChoiceRule.Random:
                 {
-                    for (var i = 0; i < choice.count && cardPool.Count > 0; i++)
+                    for (var i = 0; i < choice.count && HasCardToDeal(refillWhenEmpty, ref refilled); i++)
                     {
                         var randomIndex = RNGProvider.IsInitialized
                             ? RNGProvider.Instance.Range(0, cardPool.Count)
@@ -229,6 +244,19 @@ namespace Mustaverse.DEAL
             }
         }
 
+        /// <summary>
+        /// True while a card can be dealt. When the pool runs dry part-way through a draw and
+        /// <paramref name="refillWhenEmpty"/> is set, it refills once and deals from the refill.
+        /// </summary>
+        private bool HasCardToDeal(bool refillWhenEmpty, ref bool refilled)
+        {
+            if (cardPool.Count > 0) return true;
+            if (!refillWhenEmpty || refilled) return false;
+            refilled = true;
+            RepopulateCardPool();
+            return cardPool.Count > 0;
+        }
+
         public override void OnRefreshData(bool force=false)
         {
             if (shuffleOnRefresh)
@@ -238,22 +266,42 @@ namespace Mustaverse.DEAL
             cardBuffer.Clear();
         }
         
+        /// <summary> False until the pool has been filled once: the first fill is the deal, not a refill. </summary>
+        private bool _filledOnce;
+
         protected virtual void RepopulateCardPool()
         {
+            // The very first fill always comes from the template. What happens when the source runs
+            // out later is the game's choice (refillSource).
+            if (!_filledOnce)
+            {
+                _filledOnce = true;
+                RepopulateFromSource();
+                return;
+            }
+
             switch (refillSource)
             {
                 case TileRefillSource.RecycleFromDeck:
                     RepopulateFromDeck();
                     break;
 
+                case TileRefillSource.None:
+                    break;
+
                 case TileRefillSource.RegenerateFromTemplate:
                 default:
-                    if (tileSO.Pool_Mode == TilePoolMode.Weighted)
-                        RepopulateFromWeighted();
-                    else
-                        RepopulateFromTemplate();
+                    RepopulateFromSource();
                     break;
             }
+        }
+
+        private void RepopulateFromSource()
+        {
+            if (tileSO.Pool_Mode == TilePoolMode.Weighted)
+                RepopulateFromWeighted();
+            else
+                RepopulateFromTemplate();
         }
 
         private void RepopulateFromWeighted()
@@ -347,28 +395,26 @@ namespace Mustaverse.DEAL
             {
                 if (deck is BaseDeck baseDeck && baseDeck.DebugVisibleCardPool != null)
                 {
-                    foreach (var card in baseDeck.DebugVisibleCardPool)
-                    {
-                        if (card?.CardSO != null && !HiddenCardSO.IsHidden(card.CardSO))
-                        {
-                            recycledCards.Add(card.CardSO);
-                        }
-                    }
-                    // Clear the source deck — cards are consumed by the tile
-                    baseDeck.ClearPool();
+                    // The cards are consumed by the tile; the newest ones may stay where they are.
+                    recycledCards.AddRange(baseDeck.RecycleOldest(recycleKeepNewest));
                 }
             }
 
             if (recycledCards.Count == 0)
             {
+                if (!regenerateWhenNothingToRecycle)
+                {
+                    DealLogger.LogWarning(LogCategory.Deck, "RecycleFromDeck: No cards to recycle, the tile stays empty.");
+                    return;
+                }
                 DealLogger.LogWarning(LogCategory.Deck, "RecycleFromDeck: No cards to recycle, falling back to template.");
                 RepopulateFromTemplate();
                 return;
             }
 
+            // Cards still in the pool stay on top: they are dealt before the recycled ones.
             ShuffleIfEnabled(recycledCards);
-            cardPool.Clear();
-            cardPool.AddRange(recycledCards);
+            cardPool.InsertRange(0, recycledCards);
         }
 
         private void ShuffleIfEnabled<T>(IList<T> list)

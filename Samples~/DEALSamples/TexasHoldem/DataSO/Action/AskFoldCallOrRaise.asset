@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8590853519203743613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: Call
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 1
+--- !u!114 &-1472286604560770827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: Raise
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 2
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b6dc71d5a4aa949949b65ce6468f55, type: 3}
+  m_Name: AskFoldCallOrRaise
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.Action.ShowDialogAction
+  targetActorParams:
+    type: 1
+    specificIndex: 
+    indexOffset: 0
+    subDeckIndex: 0
+  dialogType: 1
+  dialogKey: 
+  callbackActionName: th_move
+  displayText:
+  - Your move
+  - 'To call: {ToCall}. A raise adds 20 on top.'
+  dialogPropertiesArray:
+    props:
+    - propertyType: 1
+      property: {fileID: 4553774520409667159}
+    - propertyType: 1
+      property: {fileID: -8590853519203743613}
+    - propertyType: 1
+      property: {fileID: -1472286604560770827}
+--- !u!114 &4553774520409667159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: Fold
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 0

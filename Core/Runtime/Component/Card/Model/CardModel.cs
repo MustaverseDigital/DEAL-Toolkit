@@ -11,7 +11,7 @@ namespace Mustaverse.DEAL.Card
     /// Pure data model for a card. Contains all state and data without visual dependencies.
     /// </summary>
     [Serializable]
-    public class CardModel
+    public partial class CardModel
     {
         #region Core Data
         
@@ -115,16 +115,36 @@ namespace Mustaverse.DEAL.Card
             ResetTraits();
         }
         
-        private void ResetTraits()
+        /// <summary>
+        /// 特性清單裡有幾個是卡片資產本身的(主詞條等);其後是第二、第三詞條。
+        /// </summary>
+        public int BaseTraitCount { get; private set; }
+
+        private void ResetTraits() => RebuildTraits();
+
+        /// <summary>
+        /// 從 CardSO 重建特性清單。所有「把特性還原成卡面」的路徑都走這裡;
+        /// 付費版接著依結算順序附加本場登錄的詞條,詞條才不會在回合重置或變身後消失。
+        /// </summary>
+        public void RebuildTraits()
         {
             Traits.Clear();
+            BaseTraitCount = 0;
             if (_cardData?.Traits?.props == null) return;
             
             foreach (var trait in _cardData.Traits.props)
             {
+                // 延遲載入的特性(卡片的 3D 外觀)不進卡片的特性清單:它們只給畫面用,
+                // 而且載入狀態不同時,清單長度(BaseTraitCount)不能跟著變。
+                if (trait?.traitInfo == null) continue;
                 Traits.Add((Trait)trait.traitInfo.BaseValue);
             }
+            BaseTraitCount = Traits.Count;
+            AppendAffixTraits();
         }
+
+        /// <summary>Paid edition: appends this battle's registered affixes after the card's own traits.</summary>
+        partial void AppendAffixTraits();
         
         #endregion
 
@@ -178,6 +198,7 @@ namespace Mustaverse.DEAL.Card
             else
             {
                 Traits.Clear();
+                BaseTraitCount = 0;
             }
 
             OnDataChanged?.Invoke();

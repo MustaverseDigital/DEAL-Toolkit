@@ -44,7 +44,7 @@ namespace Mustaverse.DEAL.Tests.Samples
             CollectionAssert.Contains(StatusPhases.BuiltIn, StatusPhases.OnBeforeScore);
             Assert.AreNotEqual(StatusPhases.OnBeforeScore, energyRefill);
 
-            // StatusSO.triggerPhase / ProcessStatusAction.triggerPhase are plain strings and
+            // StatusSO.triggerPhase / TriggerStatusesAction.triggerPhase are plain strings and
             // StatusManager matches them by ordinal equality, so a status authored against
             // "OnEnergyRefill" triggers on the game's phase with no engine change.
         }

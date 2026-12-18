@@ -1,0 +1,21 @@
+{
+    "name": "Mustaverse.DEAL.Editor",
+    "rootNamespace": "Mustaverse.DEAL",
+    "references": [
+        "Mustaverse.DEAL.Runtime",
+        "Mustaverse.DEAL.Core",
+        "Mustaverse.DEAL.Poker",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

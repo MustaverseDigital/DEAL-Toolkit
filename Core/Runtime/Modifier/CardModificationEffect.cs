@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using Mustaverse.DEAL.FSM;
 using Mustaverse.DEAL.Poker;
 using UnityEngine;
@@ -10,8 +11,21 @@ namespace Mustaverse.DEAL.Poker.Modifier
     /// Similar to PokerTable's CardModificationSelectionMode but as a ModifierEffect
     /// </summary>
     [CreateAssetMenu(fileName = "CardModificationEffect", menuName = "DEAL/Modifier/Effect/Card Modification")]
-    public class CardModificationEffect : ModifierEffect
+    [DealBlock(DealBlockIntent.CardChange,
+        "Changes the targeted cards: sets their suit, or raises or lowers their number, optionally wrapping around the range.",
+        "改變目標牌：設定花色，或把點數加減，可選擇超過範圍時循環。")]
+    public partial class CardModificationEffect : ModifierEffect
     {
+        public override string Describe()
+        {
+            if (modificationType == CardModificationType.Suit)
+                return useConditionalSuit
+                    ? DealText.Pick($"change {sourceSuit} cards to {targetSuit}", $"把 {sourceSuit} 的牌改成 {targetSuit}")
+                    : DealText.Pick($"change the suit to {targetSuit}", $"把花色改成 {targetSuit}");
+            string sign = modificationType == CardModificationType.MinusNumber ? "-" : "+";
+            return DealText.Pick($"number {sign}{numberModification}", $"點數 {sign}{numberModification}");
+        }
+
         [Header("Modification Settings")]
         [SerializeField] private CardModificationType modificationType = CardModificationType.Suit;
         [SerializeField] private GlobalEnum.PokerSuit targetSuit = GlobalEnum.PokerSuit.Heart;
@@ -22,10 +36,31 @@ namespace Mustaverse.DEAL.Poker.Modifier
         [Header("Conditional Suit Change")]
         [SerializeField] private bool useConditionalSuit = false;
         [SerializeField] private GlobalEnum.PokerSuit sourceSuit = GlobalEnum.PokerSuit.Heart;
+
+        public CardModificationType ModificationType => modificationType;
+        public GlobalEnum.PokerSuit TargetSuit => targetSuit;
+        public int NumberModification => numberModification;
+
+        public override bool CanTargetCard(BaseCard target)
+        {
+            if (!base.CanTargetCard(target)) return false;
+            int number = target.CardSO.Number();
+            // 牌面範圍跟著桌面設定走(遊戲用 1–9,一般撲克 1–13);沒有桌面時退回撲克預設。
+            var table = FindPokerTable();
+            int maxNumber = table != null ? table.MaxCardNumber : PokerTable.DefaultMaxCardNumber;
+            if (number < 1 || number > maxNumber) return false;
+            if (modificationType == CardModificationType.Suit)
+            {
+                var suit = target.CardSO.Suit();
+                return suit != targetSuit && (!useConditionalSuit || suit == sourceSuit);
+            }
+            int delta = modificationType == CardModificationType.MinusNumber ? -numberModification : numberModification;
+            return PokerTable.GetModifiedNumber(number, delta, maxNumber, wrapAroundNumbers) != number;
+        }
         
         protected override void ApplyOnCard(BaseCard source, BaseCard target)
         {
-            if (target == null || target.CardSO == null) return;
+            if (!CanTargetCard(target)) return;
             
             var table = FindPokerTable();
             if (table == null)
@@ -81,7 +116,7 @@ namespace Mustaverse.DEAL.Poker.Modifier
             }
             
             // 執行花色改變
-            table.ChangeSuit(target, targetSuit);
+            table.ChangeSuit(target, targetSuit, source);
             
             if (showChangeLog)
             {
@@ -93,48 +128,15 @@ namespace Mustaverse.DEAL.Poker.Modifier
         private void ApplyNumberChange(BaseCard source, BaseCard target, PokerTable table, int modification)
         {
             int currentNumber = target.CardSO.Number();
-            int newNumber = CalculateNewNumber(currentNumber, modification);
+            int newNumber = table.GetModifiedNumber(currentNumber, modification, wrapAroundNumbers);
             
-            table.ChangeNumber(target, newNumber);
+            table.ChangeNumber(target, newNumber, source);
             
             if (showChangeLog)
             {
                 string operation = modification > 0 ? "increased" : "decreased";
                 DealLogger.Log(LogCategory.Card, $"{source?.name ?? "Unknown"} {operation} {target?.name ?? "Unknown"} number from {currentNumber} to {newNumber}");
             }
-        }
-        
-        private int CalculateNewNumber(int currentNumber, int modification)
-        {
-            int newNumber = currentNumber + modification;
-            
-            if (wrapAroundNumbers)
-            {
-                // Handle wraparound logic like PokerTable does
-                if (modification > 0)
-                {
-                    // Adding: wrap from 13 to 1 (matches PokerTable: currentAdd == 13 ? 1 : currentAdd + 1)
-                    while (newNumber > 13)
-                    {
-                        newNumber = newNumber - 13;
-                    }
-                }
-                else
-                {
-                    // Subtracting: wrap from 1 to 13 (matches PokerTable: currentMinus == 1 ? 13 : currentMinus - 1)
-                    while (newNumber < 1)
-                    {
-                        newNumber = newNumber + 13;
-                    }
-                }
-            }
-            else
-            {
-                // Clamp without wraparound
-                newNumber = Mathf.Clamp(newNumber, 1, 13);
-            }
-            
-            return newNumber;
         }
         
         private static PokerTable _cachedPokerTable;

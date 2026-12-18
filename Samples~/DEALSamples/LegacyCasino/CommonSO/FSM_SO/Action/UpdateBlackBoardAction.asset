@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: edf25e8222f5f8a4b982fd99e30924e4, type: 3}
   m_Name: UpdateBlackBoardAction
   m_EditorClassIdentifier: 
-  actorParams: 00
+  locked: 0

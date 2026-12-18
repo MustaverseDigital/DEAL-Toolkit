@@ -424,7 +424,7 @@ namespace Mustaverse.DEAL.Card
         /// </summary>
         protected virtual void OnSelectionVisualChanged(bool isSelected)
         {
-            // Override in GemCardView to play feedback
+            // Override in the game's card view to play feedback
         }
         
         /// <summary>
@@ -432,7 +432,7 @@ namespace Mustaverse.DEAL.Card
         /// </summary>
         protected virtual void RefreshVisuals()
         {
-            // Override in GemCardView to rebuild card visuals
+            // Override in the game's card view to rebuild card visuals
         }
         
         #endregion

@@ -1,0 +1,2665 @@
+{
+    "formatVersion": 1,
+    "blocks": [
+        {
+            "type": "BattleCounterCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.BattleCounterCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Status",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "For a card trait: true when a named battle counter (rounds played, cards discarded and so on) compares as chosen with a threshold; can check every Nth.",
+            "summaryZh": "卡片特性用：指定的戰鬥計數（已打回合數、棄牌數等）與門檻比較成立時成立，也可設成每第 N 次。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Condition/Battle Counter",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "counterKey",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "modulo",
+                    "type": "int",
+                    "tooltip": "> 1 時先對計數取餘數再比較(週期性觸發)。",
+                    "options": []
+                },
+                {
+                    "name": "comparison",
+                    "type": "ComparisonOp",
+                    "tooltip": "",
+                    "options": [
+                        "Equal",
+                        "NotEqual",
+                        "GreaterThan",
+                        "GreaterThanOrEqual",
+                        "LessThan",
+                        "LessThanOrEqual"
+                    ]
+                },
+                {
+                    "name": "threshold",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "ChanceCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.ChanceCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "True a chosen percentage of the time, rolled with the game's seeded dice so a replay gives the same result.",
+            "summaryZh": "以指定的百分比機率成立；用遊戲的種子亂數擲骰，重播時結果相同。",
+            "notes": "Never rolls during a preview; the preview reports the effect as not knowable in advance.",
+            "notesZh": "預覽時不會擲骰，預覽會把這個效果標成事先無法得知。",
+            "createMenu": "DEAL/Modifier/Condition/Chance",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "percent",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "CheckCardCountCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.CheckCardCountCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "True when the number of checked cards compares as chosen with a threshold, for example at most 3 cards played.",
+            "summaryZh": "檢查的牌張數與門檻的比較成立時成立，例如出牌不超過 3 張。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Condition/Card Count",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "comparison",
+                    "type": "ComparisonOp",
+                    "tooltip": "",
+                    "options": [
+                        "Equal",
+                        "NotEqual",
+                        "GreaterThan",
+                        "GreaterThanOrEqual",
+                        "LessThan",
+                        "LessThanOrEqual"
+                    ]
+                },
+                {
+                    "name": "count",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "CompositePatternCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.CompositePatternCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "Reads the patterns of the player's last evaluated hand, not the trait's own cards: true when its same-suit, same-number and run requirements are met, all-of or any-of; can be inverted.",
+            "summaryZh": "讀玩家最近一次評估的整手牌型，不是這個特性自己檢查的牌：同花色、同點數、連號的需求符合時成立，可設全部或任一，也可反向。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Condition/Composite Pattern",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "combine",
+                    "type": "CombineMode",
+                    "tooltip": "All = every requirement must hold (AND). Any = at least one holds (OR).",
+                    "options": [
+                        "All",
+                        "Any"
+                    ]
+                },
+                {
+                    "name": "invert",
+                    "type": "bool",
+                    "tooltip": "Invert the final result. Combine=Any + Invert = \"none of these patterns\" (the High Card gate).",
+                    "options": []
+                },
+                {
+                    "name": "requirements",
+                    "type": "List<PatternRequirement>",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "HolderPropertyCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.HolderPropertyCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Data",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "True when a whole-number value on the chosen player or pile, such as energy, compares as chosen with a fixed number.",
+            "summaryZh": "指定對象身上的某個整數數值（例如能量）與設定的數字比較成立時成立。",
+            "notes": "It gates the card's effects, not whether the card may be played; to block the play itself, put CompareValueCondition on the flow. A value that was never set counts as 0.",
+            "notesZh": "它決定的是卡片效果會不會發動，不是這張牌能不能打出；要擋住出牌，請在流程上用 CompareValueCondition。從沒設定過的數值視為 0。",
+            "createMenu": "DEAL/Modifier/Condition/Holder Property",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "holder",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "match",
+                    "type": "HolderMatch",
+                    "tooltip": "First: only the first chosen holder. Any: one passing holder is enough. All: every holder must pass.",
+                    "options": [
+                        "First",
+                        "Any",
+                        "All"
+                    ]
+                },
+                {
+                    "name": "valueKey",
+                    "type": "string",
+                    "tooltip": "Name of the whole-number value to read, e.g. Energy.",
+                    "options": []
+                },
+                {
+                    "name": "comparison",
+                    "type": "ComparisonOp",
+                    "tooltip": "",
+                    "options": [
+                        "Equal",
+                        "NotEqual",
+                        "GreaterThan",
+                        "GreaterThanOrEqual",
+                        "LessThan",
+                        "LessThanOrEqual"
+                    ]
+                },
+                {
+                    "name": "threshold",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "HolderPropertyRatioCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.HolderPropertyRatioCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Data",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "True when a value as a percentage of its maximum on the chosen player or pile (health by default) compares as chosen with a threshold.",
+            "summaryZh": "指定對象的某個數值佔上限的百分比（預設是血量）與門檻的比較成立時成立。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Condition/Holder Property Ratio",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "holder",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "match",
+                    "type": "HolderMatch",
+                    "tooltip": "",
+                    "options": [
+                        "First",
+                        "Any",
+                        "All"
+                    ]
+                },
+                {
+                    "name": "valueKey",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "maxKey",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "comparison",
+                    "type": "ComparisonOp",
+                    "tooltip": "",
+                    "options": [
+                        "Equal",
+                        "NotEqual",
+                        "GreaterThan",
+                        "GreaterThanOrEqual",
+                        "LessThan",
+                        "LessThanOrEqual"
+                    ]
+                },
+                {
+                    "name": "percent",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "NumberChainCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.NumberChainCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "Looks only at the cards handed to this trait: true when they hold a run of consecutive numbers of the chosen length, and narrows the effect's targets to that run.",
+            "summaryZh": "只看交給這個特性的牌：裡面有達到指定長度的連號時成立，並把效果的目標縮小成連號裡的牌。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Condition/Number Chain",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "minLength",
+                    "type": "int",
+                    "tooltip": "Minimum chain length (distinct consecutive numbers) for the condition to pass.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "NumberMatchCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.NumberMatchCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "Looks only at the cards handed to this trait: true when enough share a number (a chosen one, or the most common), and narrows the effect's targets to those cards.",
+            "summaryZh": "只看交給這個特性的牌：同一點數（指定的，或張數最多的）達到所需張數時成立，並把效果的目標縮小成這些牌。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Condition/Number Match",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "requiredNumber",
+                    "type": "int",
+                    "tooltip": "Required number. 0 = any number — picks the most frequent (ties → lowest number).",
+                    "options": []
+                },
+                {
+                    "name": "minStack",
+                    "type": "int",
+                    "tooltip": "Minimum number of cards sharing the number for the condition to pass.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "SiblingTraitFiredCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.SiblingTraitFiredCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "True depending on whether earlier traits on the same card fired in this scoring: the main trait fired, did not fire, or any other fired.",
+            "summaryZh": "看同一張卡上排在前面的特性這次有沒有觸發：主特性有觸發、沒觸發，或任一其他特性有觸發。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Condition/Sibling Trait Fired",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "mode",
+                    "type": "Mode",
+                    "tooltip": "",
+                    "options": [
+                        "PrimaryFired",
+                        "PrimaryNotFired",
+                        "AnyOtherFired"
+                    ]
+                },
+                {
+                    "name": "minCount",
+                    "type": "int",
+                    "tooltip": "AnyOtherFired:至少要有幾個其他特性觸發。",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "SuitMatchCondition",
+            "fullName": "Mustaverse.DEAL.Modifier.SuitMatchCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ModifierCondition",
+            "summary": "Looks only at the cards handed to this trait: true when enough, or optionally all, share a suit (a chosen one, or the most common); narrows the effect's targets to those cards.",
+            "summaryZh": "只看交給這個特性的牌：同一花色（指定的，或張數最多的）達到所需張數時成立，也可要求每一張都同花色；並把效果的目標縮小成這些牌。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Condition/Suit Match",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "requiredSuit",
+                    "type": "PokerSuit",
+                    "tooltip": "Required suit. None = any suit — picks the most-stacked.",
+                    "options": [
+                        "Spade",
+                        "Heart",
+                        "Diamond",
+                        "Club",
+                        "Joker",
+                        "None"
+                    ]
+                },
+                {
+                    "name": "minStack",
+                    "type": "int",
+                    "tooltip": "Minimum number of cards sharing the suit for the condition to pass.",
+                    "options": []
+                },
+                {
+                    "name": "everyCardMustMatch",
+                    "type": "bool",
+                    "tooltip": "On: every card handed in has to be of that suit (a card with no suit, such as a joker, fails). Replaces the former All Same Suit condition.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "AmplifyPrimaryEffect",
+            "fullName": "",
+            "assembly": "",
+            "kind": "CardEffect",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Adds a percentage of what the card's main trait added to the chosen scores in this scoring.",
+            "summaryZh": "把這張卡的主特性這次對指定分數加上的量，再額外加上一個百分比。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": true,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "ApplyStatusEffect",
+            "fullName": "Mustaverse.DEAL.Status.Effects.ApplyStatusEffect",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardEffect",
+            "intent": "Status",
+            "isAbstract": false,
+            "baseType": "ModifierEffect",
+            "summary": "Puts a lasting status on the card's holder or on a chosen target, with a starting number of stacks.",
+            "summaryZh": "給持牌者或指定對象加上一個持續狀態，可設起始層數。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Effect/Apply Status",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "applyType",
+                    "type": "EffectApplyType",
+                    "tooltip": "",
+                    "options": [
+                        "OnHolderOnce",
+                        "OnHolderPerCard",
+                        "OnCard"
+                    ]
+                },
+                {
+                    "name": "statusEffect",
+                    "type": "StatusSO",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "initialStacks",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "useTargetOverride",
+                    "type": "bool",
+                    "tooltip": "When true, apply the status once to the holder resolved from targetOverride instead of following applyTargets[i].Owner. Use for self-buffs (damage reduction, heals, player-owned buffs) whose Modifier's conditionCheckTarget points at a different deck.",
+                    "options": []
+                },
+                {
+                    "name": "targetOverride",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "deferToViewQueue",
+                    "type": "bool",
+                    "tooltip": "When true and a source card is available, the status is applied at once (so it acts this round) but its icon is revealed through the view queue, in step with the card's feedback. Previously this deferred the apply itself, which landed after scoring. Legacy note: defer StatusManager.AddStatus into the view queue as an 'ApplyStatus' CardActionData so the card plays its apply-status feedback in lockstep with the buff icon appearing.",
+                    "options": []
+                },
+                {
+                    "name": "popupPlaybackDelay",
+                    "type": "float",
+                    "tooltip": "Delay between queued ApplyStatus items so multi-status applies pop one by one.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "CardModificationEffect",
+            "fullName": "Mustaverse.DEAL.Poker.Modifier.CardModificationEffect",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardEffect",
+            "intent": "CardChange",
+            "isAbstract": false,
+            "baseType": "ModifierEffect",
+            "summary": "Changes the targeted cards: sets their suit, or raises or lowers their number, optionally wrapping around the range.",
+            "summaryZh": "改變目標牌：設定花色，或把點數加減，可選擇超過範圍時循環。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Effect/Card Modification",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "applyType",
+                    "type": "EffectApplyType",
+                    "tooltip": "",
+                    "options": [
+                        "OnHolderOnce",
+                        "OnHolderPerCard",
+                        "OnCard"
+                    ]
+                },
+                {
+                    "name": "modificationType",
+                    "type": "CardModificationType",
+                    "tooltip": "",
+                    "options": [
+                        "Suit",
+                        "AddNumber",
+                        "MinusNumber"
+                    ]
+                },
+                {
+                    "name": "targetSuit",
+                    "type": "PokerSuit",
+                    "tooltip": "",
+                    "options": [
+                        "Spade",
+                        "Heart",
+                        "Diamond",
+                        "Club",
+                        "Joker",
+                        "None"
+                    ]
+                },
+                {
+                    "name": "numberModification",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "wrapAroundNumbers",
+                    "type": "bool",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "showChangeLog",
+                    "type": "bool",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "useConditionalSuit",
+                    "type": "bool",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "sourceSuit",
+                    "type": "PokerSuit",
+                    "tooltip": "",
+                    "options": [
+                        "Spade",
+                        "Heart",
+                        "Diamond",
+                        "Club",
+                        "Joker",
+                        "None"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ModifyScoreOnHolderEffect",
+            "fullName": "Mustaverse.DEAL.Modifier.ModifyScoreOnHolderEffect",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardEffect",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ModifierEffect",
+            "summary": "Changes a named score on the card's holder: add, subtract, multiply, divide, set, or scale by a per-mille rate (1500 = ×1.5).",
+            "summaryZh": "改變持牌者的指定分數：加、減、乘、除、設定，或乘上千分比倍率（1500 = ×1.5）。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Modifier/Effect/Modify Score On Holder",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "applyType",
+                    "type": "EffectApplyType",
+                    "tooltip": "",
+                    "options": [
+                        "OnHolderOnce",
+                        "OnHolderPerCard",
+                        "OnCard"
+                    ]
+                },
+                {
+                    "name": "scoreKey",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "scoreOperation",
+                    "type": "NumberModifyType",
+                    "tooltip": "",
+                    "options": [
+                        "Add",
+                        "Minus",
+                        "Multiply",
+                        "Divide",
+                        "Set",
+                        "ScalePermille"
+                    ]
+                },
+                {
+                    "name": "scoreValue",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "displayColor",
+                    "type": "Color",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "PrimaryEngineEffect",
+            "fullName": "",
+            "assembly": "",
+            "kind": "CardEffect",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Strengthens the card's main trait before it resolves: a bigger value, extra status stacks or extra targets, for the chosen kinds of output.",
+            "summaryZh": "在主特性結算前強化它：指定種類的產出數值變大、狀態多疊幾層，或多選幾個目標。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": true,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "RaiseFlowSignalEffect",
+            "fullName": "Mustaverse.DEAL.Modifier.RaiseFlowSignalEffect",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "CardEffect",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ModifierEffect",
+            "summary": "When the card's effect happens, sends a named flow signal, with an optional number, so the game flow can branch into extra steps such as making the next player draw.",
+            "summaryZh": "卡片效果發動時送出一個指定名稱的流程訊號（可帶一個數字），讓流程分岔去做額外的步驟，例如讓下一位玩家抽牌。",
+            "notes": "Pair it with WaitEventCondition using the same name on the transition out of the state that resolves the card: its true branch runs the extra steps. The number is stored under the signal's name on the sending player's pile.",
+            "notesZh": "搭配同名的 WaitEventCondition，放在結算這張牌的狀態離開時的轉換上：成立的那一邊去做額外的步驟。數字會以訊號名稱存在送出訊號的玩家牌堆上。",
+            "createMenu": "DEAL/Modifier/Effect/Raise Flow Signal",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "applyType",
+                    "type": "EffectApplyType",
+                    "tooltip": "",
+                    "options": [
+                        "OnHolderOnce",
+                        "OnHolderPerCard",
+                        "OnCard"
+                    ]
+                },
+                {
+                    "name": "signalName",
+                    "type": "string",
+                    "tooltip": "Name of the signal. A WaitEventCondition with the same name reacts to it.",
+                    "options": []
+                },
+                {
+                    "name": "value",
+                    "type": "int",
+                    "tooltip": "A number that travels with the signal, e.g. how many cards the next player draws.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "RetriggerTraitEffect",
+            "fullName": "",
+            "assembly": "",
+            "kind": "CardEffect",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Makes the card's main trait, if it already fired in this scoring, resolve again a chosen number of times.",
+            "summaryZh": "讓這張卡這次已經觸發的主特性再結算指定次數。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": true,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "TargetSpreadEffect",
+            "fullName": "",
+            "assembly": "",
+            "kind": "CardEffect",
+            "intent": "CardChange",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "When the card's click ability picks target cards, also includes their neighbours within the chosen distance in the same pile.",
+            "summaryZh": "卡片的點擊能力選好目標牌時，同一個牌堆裡相鄰指定格數內的牌也一起算進去。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": true,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "AbsorbDamageStatus",
+            "fullName": "",
+            "assembly": "",
+            "kind": "Status",
+            "intent": "Combat",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Gives its owner a pool that soaks up damage before health does. Stacking adds to the pool; it is removed once used up.",
+            "summaryZh": "讓擁有者多一層先替血量承受傷害的護盾；疊加會加厚，用完就消失。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": true,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "ChangeDamageTakenStatus",
+            "fullName": "",
+            "assembly": "",
+            "kind": "Status",
+            "intent": "Combat",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Its owner takes a percent less damage, or more when the percent is negative. Stacks add up.",
+            "summaryZh": "擁有者承受的傷害減少若干百分比；填負數則是增加。多層會相加。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": true,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "SkipTurnStatus",
+            "fullName": "",
+            "assembly": "",
+            "kind": "Status",
+            "intent": "Combat",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "While it lasts, its owner loses its turn. An ordinary move waits for later; a charged follow-up is interrupted.",
+            "summaryZh": "持續期間擁有者無法行動。一般的行動會留到之後再做；蓄力之後的大招會被打斷。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": false,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "BattleCounterStatusCondition",
+            "fullName": "Mustaverse.DEAL.Status.BattleCounterStatusCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "StatusCondition",
+            "intent": "Status",
+            "isAbstract": false,
+            "baseType": "StatusTriggerCondition",
+            "summary": "For a status: true when a named battle counter compares as chosen with a threshold; BattleCounterCondition is the same test for a card trait.",
+            "summaryZh": "狀態用：指定的戰鬥計數與門檻比較成立時成立；卡片特性要用同樣的判斷請用 BattleCounterCondition。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Status/Condition/Battle Counter",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "counterKey",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "comparison",
+                    "type": "ComparisonOp",
+                    "tooltip": "",
+                    "options": [
+                        "Equal",
+                        "NotEqual",
+                        "GreaterThan",
+                        "GreaterThanOrEqual",
+                        "LessThan",
+                        "LessThanOrEqual"
+                    ]
+                },
+                {
+                    "name": "threshold",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "NumberChainStatusCondition",
+            "fullName": "Mustaverse.DEAL.Status.NumberChainStatusCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "StatusCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "StatusTriggerCondition",
+            "summary": "For a status: true when the longest run of consecutive numbers in its owner's evaluated hand compares as chosen with a length.",
+            "summaryZh": "狀態用：擁有者評估的那手牌裡最長的連號長度與門檻比較成立時成立。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Status/Condition/Number Chain",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "minLength",
+                    "type": "int",
+                    "tooltip": "Chain-length threshold compared against the longest number chain.",
+                    "options": []
+                },
+                {
+                    "name": "comparison",
+                    "type": "ComparisonOp",
+                    "tooltip": "",
+                    "options": [
+                        "Equal",
+                        "NotEqual",
+                        "GreaterThan",
+                        "GreaterThanOrEqual",
+                        "LessThan",
+                        "LessThanOrEqual"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "NumberMatchStatusCondition",
+            "fullName": "Mustaverse.DEAL.Status.NumberMatchStatusCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "StatusCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "StatusTriggerCondition",
+            "summary": "For a status: true when, in its owner's evaluated hand, the number of cards sharing a number (a chosen one, or the most common) compares as chosen with a threshold.",
+            "summaryZh": "狀態用：擁有者評估的那手牌裡，同一點數（指定的，或張數最多的）的張數與門檻比較成立時成立。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Status/Condition/Number Match",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "requiredNumber",
+                    "type": "int",
+                    "tooltip": "Number to inspect. 0 = use the best (most-stacked) number.",
+                    "options": []
+                },
+                {
+                    "name": "minStack",
+                    "type": "int",
+                    "tooltip": "Stack threshold compared against the number's card count.",
+                    "options": []
+                },
+                {
+                    "name": "comparison",
+                    "type": "ComparisonOp",
+                    "tooltip": "",
+                    "options": [
+                        "Equal",
+                        "NotEqual",
+                        "GreaterThan",
+                        "GreaterThanOrEqual",
+                        "LessThan",
+                        "LessThanOrEqual"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "SuitMatchStatusCondition",
+            "fullName": "Mustaverse.DEAL.Status.SuitMatchStatusCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "StatusCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "StatusTriggerCondition",
+            "summary": "For a status: true when, in its owner's evaluated hand, the number of cards sharing a suit (a chosen one, or the most common) compares as chosen with a threshold.",
+            "summaryZh": "狀態用：擁有者評估的那手牌裡，同一花色（指定的，或張數最多的）的張數與門檻比較成立時成立。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Status/Condition/Suit Match",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "requiredSuit",
+                    "type": "PokerSuit",
+                    "tooltip": "Suit to inspect. None = use the best (most-stacked) suit.",
+                    "options": [
+                        "Spade",
+                        "Heart",
+                        "Diamond",
+                        "Club",
+                        "Joker",
+                        "None"
+                    ]
+                },
+                {
+                    "name": "minStack",
+                    "type": "int",
+                    "tooltip": "Stack threshold compared against the suit's card count.",
+                    "options": []
+                },
+                {
+                    "name": "comparison",
+                    "type": "ComparisonOp",
+                    "tooltip": "",
+                    "options": [
+                        "Equal",
+                        "NotEqual",
+                        "GreaterThan",
+                        "GreaterThanOrEqual",
+                        "LessThan",
+                        "LessThanOrEqual"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "AwardPointToWinnerAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.AwardPointToWinnerAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Adds 1 to a tally on whichever of two sides has the higher (or lower) stored number or card score, or on both when tied; it awards a point and tests nothing.",
+            "summaryZh": "比較雙方的一個儲存數值或牌分，把較大（或較小）那方的計數加 1，平手時雙方各加 1；這是給分的動作，不是判斷條件。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Scoring/Award Point To Winner",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "compare",
+                    "type": "AwardPointBasis",
+                    "tooltip": "Stored Value: compare one stored whole number on each side. Card Score: compare each side's cards, scored by a counter.",
+                    "options": [
+                        "StoredValue",
+                        "CardScore"
+                    ]
+                },
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "subjectPropertyName",
+                    "type": "string",
+                    "tooltip": "Stored Value only: name of the first side's value.",
+                    "options": []
+                },
+                {
+                    "name": "subjectCheckScale",
+                    "type": "CheckScale",
+                    "tooltip": "Card Score only: which of the first side's cards are scored, and how.",
+                    "options": [
+                        "CurrentBuffer",
+                        "WholeDeck"
+                    ]
+                },
+                {
+                    "name": "subjectCounter",
+                    "type": "ScoreCounterSO",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "subjectCounterParams",
+                    "type": "int[]",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "compareType",
+                    "type": "ComparePatternType",
+                    "tooltip": "",
+                    "options": [
+                        "None",
+                        "PointLarger",
+                        "PointEqual",
+                        "PointSmaller"
+                    ]
+                },
+                {
+                    "name": "controlActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "controlPropertyName",
+                    "type": "string",
+                    "tooltip": "Stored Value only: name of the second side's value.",
+                    "options": []
+                },
+                {
+                    "name": "controlCheckScale",
+                    "type": "CheckScale",
+                    "tooltip": "Card Score only: which of the second side's cards are scored, and how.",
+                    "options": [
+                        "CurrentBuffer",
+                        "WholeDeck"
+                    ]
+                },
+                {
+                    "name": "controlCounter",
+                    "type": "ScoreCounterSO",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "controlCounterParams",
+                    "type": "int[]",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "outputPropertyName",
+                    "type": "string",
+                    "tooltip": "Name of the tally that gets the point. A tally that does not exist yet starts at 0.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "ChangePlayerAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.ChangePlayerAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Hands the turn to another player; the actor field picks who becomes the current player (next, previous, a specific seat and so on).",
+            "summaryZh": "把回合交給另一位玩家，由 actor 欄位指定誰成為當前玩家（下一位、上一位、指定座位等）。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Player/Change Player",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "actor",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "ChangeValueAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.ChangeValueAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Data",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Changes a stored value on the chosen players or piles: add, subtract, multiply, divide, set or scale, by a number typed here or by another stored value. Set from another value copies any type.",
+            "summaryZh": "改變指定對象身上的數值：加、減、乘、除、設定或乘上千分比，數量可以手填，也可以取自另一個數值；「設定」成另一個數值時任何型別都能複製。",
+            "notes": "A value that does not exist yet starts at 0. Dividing by 0 leaves the value alone.",
+            "notesZh": "還不存在的數值從 0 開始。除以 0 時數值維持不變。",
+            "createMenu": "DEAL/FSM/Action/Value/Change Value",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Whose value changes. Every chosen player or pile is changed.",
+                    "options": []
+                },
+                {
+                    "name": "propertyName",
+                    "type": "string",
+                    "tooltip": "Name of the value to change.",
+                    "options": []
+                },
+                {
+                    "name": "propertyValueAction",
+                    "type": "NumberModifyType",
+                    "tooltip": "How the value changes. Scale is per-mille: 1500 = ×1.5.",
+                    "options": [
+                        "Add",
+                        "Minus",
+                        "Multiply",
+                        "Divide",
+                        "Set",
+                        "ScalePermille"
+                    ]
+                },
+                {
+                    "name": "valueSource",
+                    "type": "ValueSource",
+                    "tooltip": "Typed Number: use the number below. Another Value: read the amount from a value on another player or pile.",
+                    "options": [
+                        "TypedNumber",
+                        "AnotherValue"
+                    ]
+                },
+                {
+                    "name": "numberKind",
+                    "type": "ValueNumberKind",
+                    "tooltip": "Typed Number only. Whole: the value is a whole number. Decimal: the value is a decimal.",
+                    "options": [
+                        "Whole",
+                        "Decimal"
+                    ]
+                },
+                {
+                    "name": "propertyValue",
+                    "type": "int",
+                    "tooltip": "The typed whole number.",
+                    "options": []
+                },
+                {
+                    "name": "decimalValue",
+                    "type": "float",
+                    "tooltip": "The typed decimal, used when Number Kind is Decimal.",
+                    "options": []
+                },
+                {
+                    "name": "refActor",
+                    "type": "ActionActorParams",
+                    "tooltip": "Another Value only: who holds the amount.",
+                    "options": []
+                },
+                {
+                    "name": "refActorPropertyName",
+                    "type": "string",
+                    "tooltip": "Another Value only: name of the value that holds the amount.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "ClearDeckAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.ClearDeckAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "MoveAndDiscard",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Removes every card from the chosen piles; the actor field picks whose pile or which system pile is emptied.",
+            "summaryZh": "移除指定牌堆裡的所有牌，由 actor 欄位選擇清空誰的牌堆或哪個系統牌區。",
+            "notes": "The cards are deleted, not moved to a discard pile.",
+            "notesZh": "牌會被刪除，不是移到棄牌堆。",
+            "createMenu": "DEAL/FSM/Action/Deck/Clear Deck",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "actorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "CombineEvalScoreAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.CombineEvalScoreAction",
+            "assembly": "Mustaverse.DEAL.Poker",
+            "kind": "FlowAction",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Pools cards from a main pile and other piles, rates the hand with a chosen counter, and stores its score, patterns and, when the counter is the poker one, rank and hand type.",
+            "summaryZh": "合併主牌區與其他牌區的牌，以指定的計分方式評估這一手，存下分數與圖案；計分方式是撲克牌型時，名次與牌型才有意義。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Scoring/Combine Eval Score",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "main",
+                    "type": "Argument",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "candidates",
+                    "type": "Argument[]",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "subjectCounter",
+                    "type": "ScoreCounterSO",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "subjectCounterParams",
+                    "type": "int[]",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "propertyName",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "useSeparatePropertyOwner",
+                    "type": "bool",
+                    "tooltip": "When true, write CombinedScore / myRank / myRankCategory / myFlushSuit to the holder resolved from propertyOwnerActor instead of mainDeck. Use to keep card source on a community pool while routing scoring scratch onto LocalPlayer.",
+                    "options": []
+                },
+                {
+                    "name": "propertyOwnerActor",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "DealDamageToEnemiesAction",
+            "fullName": "",
+            "assembly": "",
+            "kind": "FlowAction",
+            "intent": "Combat",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Hits the first living enemy, or every living enemy, for a fixed amount plus a stored value such as the score just made.",
+            "summaryZh": "對第一個還活著的敵人或所有敵人造成傷害：固定數值，加上某個儲存的數值（例如剛算出的分數）。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": false,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "DealPostAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.DealPostAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "DealAndDraw",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Moves the cards chosen by DealPreAction: from the giver's pile to a receiving pile (hand, board, discard), the other way round for a draw, or split among several piles.",
+            "summaryZh": "把 DealPreAction 選好的牌移走：從給牌方移到一個接收牌堆（手牌、桌面、棄牌堆），抽牌時方向相反，也可以一次分給多個牌堆。",
+            "notes": "Second half of a pair: DealPreAction asks for the pick, this moves the cards. Give and Take tell the screen to animate each card; Split sends no per-card cue.",
+            "notesZh": "成對使用的後半：DealPreAction 負責挑牌，這個負責移牌。「給出去」和「拿過來」會通知畫面播放每張牌的動畫；「分給多個」不會逐張通知。",
+            "createMenu": "DEAL/FSM/Action/Deck/Deal Post",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "mode",
+                    "type": "CardMoveMode",
+                    "tooltip": "Give To Target: subject's pile → target pile. Take From Target: target pile → subject's pile (a draw). Split Among Targets: subject's pile → the piles in Targets.",
+                    "options": [
+                        "GiveToTarget",
+                        "TakeFromTarget",
+                        "SplitAmongTargets"
+                    ]
+                },
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "targetActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Give / Take only: the other pile.",
+                    "options": []
+                },
+                {
+                    "name": "ActionType",
+                    "type": "string",
+                    "tooltip": "Give / Take only: name of the cue the screen gets for each card.",
+                    "options": []
+                },
+                {
+                    "name": "targets",
+                    "type": "DealToDestTarget[]",
+                    "tooltip": "Split Among Targets only: each receiving pile and how many cards it gets.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "DealPreAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.DealPreAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "DealAndDraw",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Chooses which cards will leave a pile: the top N, random, all, or picked by hand, from the chooser's own pile or out of another pile; DealPostAction then moves them.",
+            "summaryZh": "決定哪些牌要離開牌堆：最上面 N 張、隨機、全部或親手挑，挑自己的牌堆或別的牌堆皆可；之後由 DealPostAction 移牌。",
+            "notes": "First half of a pair: follow it with DealPostAction, which moves the cards. When picking from another pile, set DealPostAction to Take From Target with the same two sides.",
+            "notesZh": "成對使用的前半：後面接 DealPostAction 來移牌。從別的牌堆挑牌時，DealPostAction 要設成「從目標拿過來」，兩邊的對象填一樣。",
+            "createMenu": "DEAL/FSM/Action/Deck/Deal Pre",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Who chooses. Without Pick From Another Pile, the cards also come from this side's pile.",
+                    "options": []
+                },
+                {
+                    "name": "cardChoice",
+                    "type": "CardChoice",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "pickFromAnotherPile",
+                    "type": "bool",
+                    "tooltip": "On: the chooser picks out of the pile below instead of their own, e.g. the draw pile or an opponent's hand.",
+                    "options": []
+                },
+                {
+                    "name": "targetActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Pick From Another Pile only: the pile the cards are picked out of.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "EliminatePlayerAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.EliminatePlayerAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "WinLose",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Knocks a player out of the game; the actor field picks which player.",
+            "summaryZh": "淘汰一名玩家，由 actor 欄位指定是哪一位。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Player/Eliminate Player",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "actor",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "EnemiesActAction",
+            "fullName": "",
+            "assembly": "",
+            "kind": "FlowAction",
+            "intent": "Combat",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Every living enemy carries out the move it announced: its effects apply and its damage hits the chosen targets.",
+            "summaryZh": "每個還活著的敵人執行先前預告的行動：套用效果，並對指定的對象造成傷害。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": false,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "EnemiesChooseIntentsAction",
+            "fullName": "",
+            "assembly": "",
+            "kind": "FlowAction",
+            "intent": "Combat",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Every living enemy picks its next move and shows it, before the player decides.",
+            "summaryZh": "每個還活著的敵人決定下一步並預告出來，讓玩家先看到再做決定。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": false,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "IncrementCounterAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.IncrementCounterAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Status",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Adds to a named battle counter, optionally only when a chosen pile's value equals a given text.",
+            "summaryZh": "為指定名稱的戰鬥計數加值，可設條件：只在某個牌堆的數值等於指定文字時才加。",
+            "notes": "Place it after the hand has been evaluated, for example to count flushes.",
+            "notesZh": "放在牌型判定之後，例如用來數打出幾次同花。",
+            "createMenu": "DEAL/FSM/Action/Status/Increment Counter",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "counterKey",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "incrementAmount",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "actorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "If set, only increment when this property matches the condition value.",
+                    "options": []
+                },
+                {
+                    "name": "conditionPropertyName",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "conditionValue",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "PayOutPotAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.PayOutPotAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Betting",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Empties the pot into the winners' chips: everyone listed, or only those among them with the best stored value; several winners share it equally.",
+            "summaryZh": "把底池清空付給贏家：列出的每一位，或只付給其中某個數值最好的那幾位；贏家不只一位時平分。",
+            "notes": "Chips that cannot be shared equally go one each to the first winners. Players who folded or were eliminated never win. One pot only: side pots for players who are all in are not covered.",
+            "notesZh": "分不盡的籌碼依序各給排在前面的贏家一個。已棄牌或已淘汰的玩家不會分到。只處理一個底池，不含全下時的邊池。",
+            "createMenu": "DEAL/FSM/Action/Betting/Pay Out Pot",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "pot",
+                    "type": "ActionActorParams",
+                    "tooltip": "The pile that holds the pot.",
+                    "options": []
+                },
+                {
+                    "name": "potProperty",
+                    "type": "string",
+                    "tooltip": "Name of the whole-number value on that pile that holds the pot.",
+                    "options": []
+                },
+                {
+                    "name": "candidates",
+                    "type": "ActionActorParams[]",
+                    "tooltip": "Who can be paid. One row may name several, e.g. every player; list two rows to share a pot between a player and the house.",
+                    "options": []
+                },
+                {
+                    "name": "chipsProperty",
+                    "type": "string",
+                    "tooltip": "Name of the whole-number value that holds a winner's chips.",
+                    "options": []
+                },
+                {
+                    "name": "winners",
+                    "type": "Winners",
+                    "tooltip": "Everyone Listed: all of them win. Highest / Lowest Value: only the best of them win.",
+                    "options": [
+                        "EveryoneListed",
+                        "HighestValue",
+                        "LowestValue"
+                    ]
+                },
+                {
+                    "name": "rankProperty",
+                    "type": "string",
+                    "tooltip": "Highest / Lowest Value: name of the value that is compared, e.g. a hand score stored earlier.",
+                    "options": []
+                },
+                {
+                    "name": "foldedProperty",
+                    "type": "string",
+                    "tooltip": "Optional. Anyone whose value of this name is 1 or more has folded and is left out.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "PlaceBetAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.PlaceBetAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Betting",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Moves chips from the bettor to the pot in one step, never more than the bettor holds: a typed amount, a stored amount, a call of the highest bet, or everything.",
+            "summaryZh": "一步把籌碼從下注者移到底池，付出的不會超過持有的：手填的數量、某個儲存的數量、跟到最高注額，或全下。",
+            "notes": "The value blocks can subtract here and add there, but as two steps and with no limit. Chips, the pot and what each bettor has put in this round are whole-number values named in the fields. A raise is a call followed by a second bet. Set every bet back to 0 when a new round starts.",
+            "notesZh": "數值積木也能這邊減、那邊加，但要分兩步，而且沒有上限。籌碼、底池和每個人這一輪已下的注都是整數數值，由欄位指定名稱。加注就是先跟注、再下一次注。新的一輪開始時，要把每個人已下的注設回 0。",
+            "createMenu": "DEAL/FSM/Action/Betting/Place Bet",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "bettor",
+                    "type": "ActionActorParams",
+                    "tooltip": "Who pays. When this names several, each of them pays the amount (an ante).",
+                    "options": []
+                },
+                {
+                    "name": "chipsProperty",
+                    "type": "string",
+                    "tooltip": "Name of the whole-number value that holds the bettor's chips.",
+                    "options": []
+                },
+                {
+                    "name": "pot",
+                    "type": "ActionActorParams",
+                    "tooltip": "The pile that holds the pot.",
+                    "options": []
+                },
+                {
+                    "name": "potProperty",
+                    "type": "string",
+                    "tooltip": "Name of the whole-number value on that pile that holds the pot.",
+                    "options": []
+                },
+                {
+                    "name": "betProperty",
+                    "type": "string",
+                    "tooltip": "Name of the value on the bettor that adds up what they have put in this round. Leave empty to not keep count; Match Highest Bet and the round-over condition need it.",
+                    "options": []
+                },
+                {
+                    "name": "amount",
+                    "type": "Amount",
+                    "tooltip": "How much is bet. Whatever the answer, it stops at what the bettor holds.",
+                    "options": [
+                        "Fixed",
+                        "StoredValue",
+                        "MatchHighestBet",
+                        "Everything"
+                    ]
+                },
+                {
+                    "name": "fixedAmount",
+                    "type": "int",
+                    "tooltip": "Fixed: the number of chips.",
+                    "options": []
+                },
+                {
+                    "name": "amountFrom",
+                    "type": "ActionActorParams",
+                    "tooltip": "Stored Value: whose value holds the amount.",
+                    "options": []
+                },
+                {
+                    "name": "amountProperty",
+                    "type": "string",
+                    "tooltip": "Stored Value: name of the value, e.g. the callback name of the dialog that asked for the bet.",
+                    "options": []
+                },
+                {
+                    "name": "matchAgainst",
+                    "type": "ActionActorParams",
+                    "tooltip": "Match Highest Bet: whose bets are looked at to find the highest. Usually every player.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "RaiseViewEventAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.RaiseViewEventAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Presentation",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Tells the screen to play the named cue, such as an animation or effect; the rules do not change.",
+            "summaryZh": "通知畫面播放指定名稱的表現（動畫或特效），不影響規則。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Event/Raise View Event",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "eventName",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "RecycleToTileAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.RecycleToTileAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "MoveAndDiscard",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Returns the cards of the chosen piles to a card source so they can be drawn again, optionally reshuffling it and leaving the newest cards where they are.",
+            "summaryZh": "把指定牌堆的牌收回牌源，之後可以再抽到；可選擇收回後重新洗牌，也可以把最新的幾張留在原地。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Deck/Recycle To Tile",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "sourceDeckParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "targetTileIndex",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "shuffleAfterRecycle",
+                    "type": "bool",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "keepNewest",
+                    "type": "int",
+                    "tooltip": "How many of the newest cards stay on each pile. 1 keeps the top card of a discard pile in play.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "RelayoutPileAction",
+            "fullName": "Mustaverse.DEAL.Core.Runtime.ScriptableObject.FSM.Action.RelayoutPileAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Presentation",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Redraws the chosen piles on screen so the card layout matches what the piles hold now; no card moves and no rule changes.",
+            "summaryZh": "依目前的內容重新排列指定牌堆在畫面上的位置；不移動任何牌，也不影響規則。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Deck/Relayout Pile",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "actorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "ResetStatusAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.ResetStatusAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Status",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Removes every active status and clears the battle counters, so a restarted battle starts clean.",
+            "summaryZh": "清除所有狀態並重置戰鬥計數，讓重新開始的戰鬥從乾淨的狀態開始。",
+            "notes": "Place it on the battle's start state.",
+            "notesZh": "放在戰鬥的起始狀態上。",
+            "createMenu": "DEAL/FSM/Action/Status/Reset Statuses",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "ReshuffleSourceAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.ReshuffleSourceAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Setup",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Refreshes a card source such as the draw pile: forgets its current selection and reshuffles it if that source is set to shuffle on refresh; no card moves.",
+            "summaryZh": "重整一個牌源（例如抽牌堆）：清除目前的選取，牌源設成重整時洗牌就重新洗牌；不會移動任何牌。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Deck/Reshuffle Source",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "actorIndex",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "ReversePlayerOrderAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.ReversePlayerOrderAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Reverses the direction turns pass around the table; next player and previous player swap meaning until it is reversed again.",
+            "summaryZh": "反轉出牌方向：「下一位」與「上一位」互換，直到再次反轉為止。",
+            "notes": "With two players the turn still passes to the other player. A new round started with a restart returns to the original direction.",
+            "notesZh": "只有兩位玩家時，回合仍然交給另一位。用重新開始啟動的新一局會回到原本的方向。",
+            "createMenu": "DEAL/FSM/Action/Player/Reverse Player Order",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "SendFlowSignalAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.SendFlowSignalAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Sends a named flow signal, with optional text, that a WaitEventCondition of the same name or a built-in handler picks up.",
+            "summaryZh": "送出一個指定名稱的流程訊號（可附一段文字），由同名的 WaitEventCondition 或內建處理接收。",
+            "notes": "Pair it with WaitEventCondition using the same name. RaiseFlowSignalEffect sends the same signal from a card.",
+            "notesZh": "搭配同名的 WaitEventCondition 使用。要從卡片送出同樣的訊號請用 RaiseFlowSignalEffect。",
+            "createMenu": "DEAL/FSM/Action/Event/Send Flow Signal",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "eventName",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "text",
+                    "type": "string",
+                    "tooltip": "Optional text sent along with the signal.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "SetSystemLockAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.SetSystemLockAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Turns the system wait lock on or off by hand; EndOfSystemLockCondition stays false while the lock is on.",
+            "summaryZh": "手動開啟或關閉系統等待鎖；鎖開著時 EndOfSystemLockCondition 不會成立。",
+            "notes": "EndOfSystemLockCondition is true once the lock is off.",
+            "notesZh": "鎖關閉後 EndOfSystemLockCondition 才會成立。",
+            "createMenu": "DEAL/FSM/Action/Event/Set System Lock",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "locked",
+                    "type": "bool",
+                    "tooltip": "On: the flow waits at transitions that check EndOfSystemLockCondition. Off: it may go on.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "SetValueFromGameAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.SetValueFromGameAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Data",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Sets a stored value on the chosen players or piles to a game-wide figure from a provider, such as the number of players still in.",
+            "summaryZh": "把指定對象的數值設成某個來源提供的全局數字，例如還在場上的玩家人數。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Value/Set Value From Game",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "propertyName",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "provider",
+                    "type": "SystemPropertyProviderSO",
+                    "tooltip": "Strategy that computes the system-derived value to write. Add your own by subclassing SystemPropertyProviderSO — no engine edit needed.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "ShowDialogAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.ShowDialogAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "PlayerChoice",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Opens a dialog for the chosen players (confirm, single choice, slider, dropdown or timed) and stores the answer on the player.",
+            "summaryZh": "對指定玩家開啟對話框（確認、單選、滑桿、下拉或限時），並把回答存在玩家身上。",
+            "notes": "Pair it with WaitEventCondition using the callback name; set it to Every Chosen Player when several players answer.",
+            "notesZh": "搭配 WaitEventCondition 使用，名稱填回呼名稱；要等多位玩家都回答時，把它設成「每位指定玩家」。",
+            "createMenu": "DEAL/FSM/Action/UI/Show Dialog",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "targetActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "dialogType",
+                    "type": "DialogType",
+                    "tooltip": "",
+                    "options": [
+                        "Confirm",
+                        "SingleSelect",
+                        "IntSlider",
+                        "SingleDropdown",
+                        "Timed"
+                    ]
+                },
+                {
+                    "name": "dialogKey",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "callbackActionName",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "displayText",
+                    "type": "string[]",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "dialogPropertiesArray",
+                    "type": "DialogPropertyArray",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "SpawnEnemiesAction",
+            "fullName": "",
+            "assembly": "",
+            "kind": "FlowAction",
+            "intent": "Combat",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "Puts the listed enemies on the table at full health, each with its own plan of moves.",
+            "summaryZh": "讓列出的敵人以滿血上場，各自帶著自己的行動表。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": false,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "TickStatusAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.TickStatusAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Status",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Moves every active status forward one round: runs per-round effects, lowers remaining durations and removes the expired ones.",
+            "summaryZh": "讓所有狀態經過一回合：執行每回合的效果、扣減剩餘回合數並移除到期的狀態。",
+            "notes": "Place it at the end of a round.",
+            "notesZh": "放在回合結束時。",
+            "createMenu": "DEAL/FSM/Action/Status/Tick Status",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "TriggerHandModifierAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.TriggerHandModifierAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Resolves the traits of the chosen cards in a hand for the chosen timing, applying every effect whose conditions are met.",
+            "summaryZh": "依指定的時機結算手牌中選定卡片的特性，條件成立的效果都會套用。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Scoring/Trigger Hand Modifier",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "modifierHandParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "modifierCardChoice",
+                    "type": "CardChoice",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "modifierType",
+                    "type": "ModifierType",
+                    "tooltip": "",
+                    "options": [
+                        "ApplyOnEndOfTurn",
+                        "ApplyOnClick",
+                        "ApplyBeforeEndOfTurn"
+                    ]
+                },
+                {
+                    "name": "targetHandParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "TriggerStatusesAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.TriggerStatusesAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "Status",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Fires every active status that reacts at the chosen moment, such as before scoring or at the start of a round; durations do not go down.",
+            "summaryZh": "觸發所有在指定時機（例如計分前、回合開始）生效的狀態；不會扣減剩餘回合數。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Action/Status/Trigger Statuses",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "triggerPhase",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "UpdateRankCategoryViewAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.UpdateRankCategoryViewAction",
+            "assembly": "Mustaverse.DEAL.Poker",
+            "kind": "FlowAction",
+            "intent": "Presentation",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Tells the screen to show a player's current hand type.",
+            "summaryZh": "通知畫面顯示玩家目前的牌型名稱。",
+            "notes": "Place it after CombineEvalScoreAction, which stores the hand type.",
+            "notesZh": "放在 CombineEvalScoreAction 之後，牌型是它存下來的。",
+            "createMenu": "DEAL/FSM/Action/Update Rank Category View",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "actorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "propertyName",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "WaitSecondsAction",
+            "fullName": "Mustaverse.DEAL.FSM.Action.WaitSecondsAction",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowAction",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ScriptableAction",
+            "summary": "Pauses the game flow for the chosen number of seconds, provided the next transition waits on EndOfSystemLockCondition; nothing is shown on screen.",
+            "summaryZh": "讓遊戲流程暫停指定秒數，前提是下一個轉換有檢查 EndOfSystemLockCondition；畫面上不會顯示倒數。",
+            "notes": "Pair it with EndOfSystemLockCondition on the transition that leaves the state.",
+            "notesZh": "在離開這個狀態的轉換上搭配 EndOfSystemLockCondition。",
+            "createMenu": "DEAL/FSM/Action/Event/Wait Seconds",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "countDown",
+                    "type": "float",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "AllEnemiesDefeatedCondition",
+            "fullName": "",
+            "assembly": "",
+            "kind": "FlowCondition",
+            "intent": "WinLose",
+            "isAbstract": false,
+            "baseType": "",
+            "summary": "True once every enemy on the table has no health left, the usual way a fight is won; false while no enemy has been put on the table.",
+            "summaryZh": "場上所有敵人的血量都歸零時成立，通常就是打贏戰鬥的條件；場上還沒有任何敵人時不成立。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "",
+            "describesItself": false,
+            "fields": [],
+            "edition": "pro"
+        },
+        {
+            "type": "BettingRoundOverCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.BettingRoundOverCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "Betting",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when nobody still owes chips this betting round, looking at all players at once: each one still in has matched the highest bet, is all in, or has folded.",
+            "summaryZh": "這一輪下注沒有人還欠注時成立：一次看所有玩家，還在局內的每一位都已跟到最高注額、已全下，或已棄牌。",
+            "notes": "Put it on the transition after a player's action: the true side moves on, the false side passes the turn. Name an 'acted' value so a round where nobody has bet yet is not over before everyone has had a turn.",
+            "notesZh": "放在玩家行動之後的轉換上：成立的那一邊進下一步，不成立的那一邊把回合交給下一位。填上「已行動」的數值名稱，還沒有人下注的那一輪才不會在每個人都輪到之前就結束。",
+            "createMenu": "DEAL/FSM/Condition/Betting Round Over",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "players",
+                    "type": "ActionActorParams",
+                    "tooltip": "Whose bets are looked at. Usually every player.",
+                    "options": []
+                },
+                {
+                    "name": "betProperty",
+                    "type": "string",
+                    "tooltip": "Name of the value that adds up what a player has put in this round (the one PlaceBetAction keeps).",
+                    "options": []
+                },
+                {
+                    "name": "chipsProperty",
+                    "type": "string",
+                    "tooltip": "Name of the value that holds a player's chips. A player with none left is all in.",
+                    "options": []
+                },
+                {
+                    "name": "foldedProperty",
+                    "type": "string",
+                    "tooltip": "Optional. A player whose value of this name is 1 or more has folded.",
+                    "options": []
+                },
+                {
+                    "name": "actedProperty",
+                    "type": "string",
+                    "tooltip": "Optional. A player whose value of this name is 1 or more has had a turn this round. Leave empty to not require it.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "CheckDeckCountCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.CheckDeckCountCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when every chosen pile holds exactly the chosen number of cards.",
+            "summaryZh": "所有指定牌堆的張數都剛好等於設定值時成立。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Condition/Check Deck Count",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "count",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "CompareCardWithPileTopCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.CompareCardWithPileTopCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when the chosen player's picked cards, or any card in their pile, can go on a pile's top card: same suit, same number, higher or lower, as ticked.",
+            "summaryZh": "指定玩家挑的牌（或他牌堆裡任一張）能接在某個牌堆最上面那張牌上時成立：同花色、同點數、較大或較小，依勾選而定。",
+            "notes": "Check the whole pile with Any Card to ask whether the player has a playable card at all. Always-playable numbers are wild cards. A suit a player named can replace the top card's suit.",
+            "notesZh": "把範圍設成整個牌堆、搭配「任一張」，就是在問「這位玩家有沒有牌可出」。「永遠可出的點數」就是萬用牌。玩家指定的花色可以取代最上面那張牌的花色。",
+            "createMenu": "DEAL/FSM/Condition/Compare Card With Pile Top",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Whose cards are checked.",
+                    "options": []
+                },
+                {
+                    "name": "subjectCheckScale",
+                    "type": "CheckScale",
+                    "tooltip": "Current Buffer: the cards the player has picked. Whole Deck: every card in the pile.",
+                    "options": [
+                        "CurrentBuffer",
+                        "WholeDeck"
+                    ]
+                },
+                {
+                    "name": "subjectScope",
+                    "type": "CardMatchScope",
+                    "tooltip": "Every Card: all checked cards must match. Any Card: one match is enough.",
+                    "options": [
+                        "EveryCard",
+                        "AnyCard"
+                    ]
+                },
+                {
+                    "name": "pileActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "The pile the cards would be played onto.",
+                    "options": []
+                },
+                {
+                    "name": "pileEnd",
+                    "type": "PileEnd",
+                    "tooltip": "Last Placed: the most recently added card (discard pile). Draw Side: the card a draw from the top would take.",
+                    "options": [
+                        "LastPlaced",
+                        "DrawSide"
+                    ]
+                },
+                {
+                    "name": "matchRules",
+                    "type": "CardMatchRule",
+                    "tooltip": "Tick every way a card may match. One of them is enough.",
+                    "options": [
+                        "None",
+                        "SameSuit",
+                        "SameNumber",
+                        "HigherNumber",
+                        "LowerNumber"
+                    ]
+                },
+                {
+                    "name": "rankCounter",
+                    "type": "ScoreCounterSO",
+                    "tooltip": "Optional. Higher / lower compare with this counter's value of each card instead of the printed number, e.g. a number table that puts the ace on top.",
+                    "options": []
+                },
+                {
+                    "name": "alwaysPlayableNumbers",
+                    "type": "int[]",
+                    "tooltip": "Card numbers that may always be played, whatever is on the pile (the 8 in crazy eights).",
+                    "options": []
+                },
+                {
+                    "name": "passWhenPileEmpty",
+                    "type": "bool",
+                    "tooltip": "What an empty pile answers: true lets any card start the pile.",
+                    "options": []
+                },
+                {
+                    "name": "suitOverrideActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Optional. The player or pile that carries a named suit. Leave the key empty to always follow the top card.",
+                    "options": []
+                },
+                {
+                    "name": "suitOverrideKey",
+                    "type": "string",
+                    "tooltip": "Name of a whole-number value holding the suit to follow (0 spade, 1 heart, 2 diamond, 3 club). A negative or missing value means: follow the top card.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "CompareScoreCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.CompareScoreCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when one side's card score is greater than, less than or equal to another side's, or to every chosen pile's; each side has its own counter and card scope.",
+            "summaryZh": "一方的牌分與另一方（或每一個指定牌堆）的牌分比較（大於、小於、等於）成立時成立；雙方的計分方式與取牌範圍各自設定。",
+            "notes": "With Every Chosen Pile, the first side's own pile is left out, so 'greater than every player' can pass.",
+            "notesZh": "選「每一個指定牌堆」時不會和自己的牌堆比，所以「比每位玩家都大」才有可能成立。",
+            "createMenu": "DEAL/FSM/Condition/Compare Score",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "subjectCheckScale",
+                    "type": "CheckScale",
+                    "tooltip": "",
+                    "options": [
+                        "CurrentBuffer",
+                        "WholeDeck"
+                    ]
+                },
+                {
+                    "name": "subjectCounter",
+                    "type": "ScoreCounterSO",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "subjectCounterParams",
+                    "type": "int[]",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "compareType",
+                    "type": "ComparePatternType",
+                    "tooltip": "",
+                    "options": [
+                        "None",
+                        "PointLarger",
+                        "PointEqual",
+                        "PointSmaller"
+                    ]
+                },
+                {
+                    "name": "control",
+                    "type": "ScoreControlScope",
+                    "tooltip": "First Pile: compare with the other side's first pile. Every Chosen Pile: the comparison has to hold against each pile of the other side (the first side's own pile is left out).",
+                    "options": [
+                        "FirstPile",
+                        "EveryChosenPile"
+                    ]
+                },
+                {
+                    "name": "controlActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "controlCheckScale",
+                    "type": "CheckScale",
+                    "tooltip": "",
+                    "options": [
+                        "CurrentBuffer",
+                        "WholeDeck"
+                    ]
+                },
+                {
+                    "name": "controlCounter",
+                    "type": "ScoreCounterSO",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "controlCounterParams",
+                    "type": "int[]",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "CompareValueCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.CompareValueCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "Data",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when a stored number on every chosen player or pile is greater than, less than or equal to a number typed here or another stored value, as selected.",
+            "summaryZh": "所有指定對象身上的數值，與這裡填的數字或另一個儲存的數值比較（大於、小於、等於）都成立時成立。",
+            "notes": "Against a typed number, a pile that lacks the value fails. Against another value, a missing value counts as 0.",
+            "notesZh": "和手填的數字比時，沒有這個數值的對象不成立；和另一個數值比時，不存在的數值視為 0。",
+            "createMenu": "DEAL/FSM/Condition/Compare Value",
+            "describesItself": true,
+            "fields": [
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Whose value is checked. Every chosen player or pile has to pass.",
+                    "options": []
+                },
+                {
+                    "name": "propertyName",
+                    "type": "string",
+                    "tooltip": "Name of the value to check.",
+                    "options": []
+                },
+                {
+                    "name": "compareType",
+                    "type": "ComparePatternType",
+                    "tooltip": "",
+                    "options": [
+                        "None",
+                        "PointLarger",
+                        "PointEqual",
+                        "PointSmaller"
+                    ]
+                },
+                {
+                    "name": "compareWith",
+                    "type": "ValueSource",
+                    "tooltip": "Typed Number: compare with the number below. Another Value: compare with a value on another player or pile.",
+                    "options": [
+                        "TypedNumber",
+                        "AnotherValue"
+                    ]
+                },
+                {
+                    "name": "numberKind",
+                    "type": "ValueNumberKind",
+                    "tooltip": "Typed Number only. Whole: the value is a whole number. Decimal: the value is a decimal.",
+                    "options": [
+                        "Whole",
+                        "Decimal"
+                    ]
+                },
+                {
+                    "name": "propertyValue",
+                    "type": "int",
+                    "tooltip": "The typed whole number.",
+                    "options": []
+                },
+                {
+                    "name": "decimalValue",
+                    "type": "float",
+                    "tooltip": "The typed decimal, used when Number Kind is Decimal.",
+                    "options": []
+                },
+                {
+                    "name": "controlActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Another Value only: who holds the value to compare with (its first pile).",
+                    "options": []
+                },
+                {
+                    "name": "controlPropertyName",
+                    "type": "string",
+                    "tooltip": "Another Value only: name of the value to compare with.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "EliminatedCountCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.EliminatedCountCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "WinLose",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when at least the chosen number of players have been knocked out, for example 1 to end the game at the first elimination.",
+            "summaryZh": "被淘汰的玩家數達到設定值時成立，例如填 1 表示一有人被淘汰就結束遊戲。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Condition/Eliminated Count",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "maxEliminatedPlayerCount",
+                    "type": "int",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "EndOfSystemLockCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.EndOfSystemLockCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when the system lock, which starts on, is off: a timed pause ran out, moved cards finished laying out, or an action or signal unlocked it.",
+            "summaryZh": "系統等待鎖（一開始是鎖上的）已解除時成立：計時結束、移動的牌排好了，或有動作、訊號把它解開。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Condition/End Of System Lock",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "PlayerEliminatedCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.PlayerEliminatedCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "WinLose",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when the chosen player has been knocked out by EliminatePlayerAction; it does not look at health or at enemies.",
+            "summaryZh": "指定玩家已被 EliminatePlayerAction 淘汰時成立；不看血量，也不看敵人。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Condition/Player Eliminated",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "subjectActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "PlayerInputDoneCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.PlayerInputDoneCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when nobody is still picking cards and no dialog is waiting for an answer; it does not mean the turn has passed to the next player.",
+            "summaryZh": "沒有人還在選牌、也沒有對話框在等回答時成立；不代表回合已經換到下一位玩家。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Condition/Player Input Done",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "ScoreMatchesNumberCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.ScoreMatchesNumberCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "Evaluate",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True when card scores hit fixed target numbers: any one rule group passes, and a group passes when every rule's score compares as set with its own number.",
+            "summaryZh": "牌分對上固定的目標數字時成立：任何一組規則通過即可，一組通過是指組內每條規則的牌分與各自的數字比較都成立。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Condition/Score Matches Number",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "ruleSets",
+                    "type": "MatchRuleSet[]",
+                    "tooltip": "",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "WaitEventCondition",
+            "fullName": "Mustaverse.DEAL.FSM.Condition.WaitEventCondition",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "FlowCondition",
+            "intent": "TurnAndFlow",
+            "isAbstract": false,
+            "baseType": "ScriptableCondition",
+            "summary": "True once the named signal has arrived, from anyone or from every chosen player, such as a dialog answer or a flow signal; the signal is then used up.",
+            "summaryZh": "指定名稱的訊號（例如對話框的回答或流程訊號）送到後成立，可設成任何人送來即可，或每位指定玩家都要送；訊號隨即被用掉。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/Condition/Wait Event",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "eventName",
+                    "type": "string",
+                    "tooltip": "",
+                    "options": []
+                },
+                {
+                    "name": "from",
+                    "type": "WaitEventFrom",
+                    "tooltip": "Anyone: one signal is enough. Every Chosen Player: each of the players below has to send it, e.g. all of them answering a dialog.",
+                    "options": [
+                        "Anyone",
+                        "EveryChosenPlayer"
+                    ]
+                },
+                {
+                    "name": "targetActorParams",
+                    "type": "ActionActorParams",
+                    "tooltip": "Every Chosen Player only: the players who all have to send the signal.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "GivenMinusSumNumberCounterSO",
+            "fullName": "Mustaverse.DEAL.Scoring.GivenMinusSumNumberCounterSO",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "ScoreCounter",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ScoreCounterSO",
+            "summary": "Subtracts the cards' total from a starting number, taken from the first counter parameter of the block that uses it, for countdown-style scoring.",
+            "summaryZh": "從起始數字減去牌的總和，用於倒數式計分；起始數字取自使用它的積木的第一個計分參數。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Scoring/Counter/Given Minus Sum Number",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "MaxCounterSO",
+            "fullName": "Mustaverse.DEAL.Scoring.MaxCounterSO",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "ScoreCounter",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ScoreCounterSO",
+            "summary": "Takes the highest single card's score value.",
+            "summaryZh": "取單張最高的分數。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Scoring/Counter/Max",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "MinCounterSO",
+            "fullName": "Mustaverse.DEAL.Scoring.MinCounterSO",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "ScoreCounter",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ScoreCounterSO",
+            "summary": "Takes the lowest single card's score value.",
+            "summaryZh": "取單張最低的分數。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Scoring/Counter/Min",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "NumberTableCounterSO",
+            "fullName": "Mustaverse.DEAL.Scoring.NumberTableCounterSO",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "ScoreCounter",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ScoreCounterSO",
+            "summary": "Adds up the cards through a table from card number to points; a number can have a second value used when the total would pass a limit, like an ace as 11 or 1.",
+            "summaryZh": "依「點數 → 分數」的對照表把牌加總；某個點數可以有第二個分數，總和會超過上限時改用它，例如 A 算 11 或 1。",
+            "notes": "A number missing from the table counts as itself. With a limit of 0 the second value is never used.",
+            "notesZh": "對照表裡沒有的點數，分數就是點數本身。上限填 0 時不會使用第二個分數。",
+            "createMenu": "DEAL/Scoring/Counter/Number Table",
+            "describesItself": false,
+            "fields": [
+                {
+                    "name": "numberTraitName",
+                    "type": "string",
+                    "tooltip": "Name of the number trait on the cards. The standard deck uses PokerNumber.",
+                    "options": []
+                },
+                {
+                    "name": "table",
+                    "type": "Entry[]",
+                    "tooltip": "One row per card number that is not simply worth its own number.",
+                    "options": []
+                },
+                {
+                    "name": "limit",
+                    "type": "int",
+                    "tooltip": "The total the second values try to stay within (21 for twenty-one). 0 = never use second values.",
+                    "options": []
+                }
+            ]
+        },
+        {
+            "type": "PokerEvalCounterSO",
+            "fullName": "Mustaverse.DEAL.Poker.PokerEvalCounterSO",
+            "assembly": "Mustaverse.DEAL.Poker",
+            "kind": "ScoreCounter",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ScoreCounterSO",
+            "summary": "Rates a hand by classic poker rank, as a number where smaller is stronger.",
+            "summaryZh": "以傳統撲克牌型為一手牌評分，數字越小牌越大。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Poker/Poker Eval Counter",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "SumNumberCounterSO",
+            "fullName": "Mustaverse.DEAL.Scoring.SumNumberCounterSO",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "ScoreCounter",
+            "intent": "Score",
+            "isAbstract": false,
+            "baseType": "ScoreCounterSO",
+            "summary": "Adds up each card's score value. The usual counter.",
+            "summaryZh": "把每張牌的分數加總。最常用的計分方式。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/Scoring/Counter/Sum Number",
+            "describesItself": false,
+            "fields": []
+        },
+        {
+            "type": "AlivePlayerCountProviderSO",
+            "fullName": "Mustaverse.DEAL.FSM.AlivePlayerCountProviderSO",
+            "assembly": "Mustaverse.DEAL.Runtime",
+            "kind": "PropertyProvider",
+            "intent": "Data",
+            "isAbstract": false,
+            "baseType": "SystemPropertyProviderSO",
+            "summary": "Supplies the number of players who have not been eliminated.",
+            "summaryZh": "提供還沒被淘汰的玩家人數。",
+            "notes": "",
+            "notesZh": "",
+            "createMenu": "DEAL/FSM/System Property/Alive Player Count",
+            "describesItself": false,
+            "fields": []
+        }
+    ]
+}

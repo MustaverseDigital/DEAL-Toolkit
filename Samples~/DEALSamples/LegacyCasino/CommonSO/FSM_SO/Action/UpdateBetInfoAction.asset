@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 40a44babcea94ef9a60e18bbb8e657ed, type: 3}
+  m_Script: {fileID: 11500000, guid: 92566f5925ba446b8eb093b0597036fd, type: 3}
   m_Name: UpdateBetInfoAction
   m_EditorClassIdentifier: 
   _actorParams:
@@ -17,12 +17,12 @@ MonoBehaviour:
     specificIndex: 00000000
     indexOffset: 0
     subDeckIndex: 0
-  actor:
+  subjectActorParams:
     type: 6
     specificIndex: 00000000
     indexOffset: 0
     subDeckIndex: 0
-  actorPropertyName: Bet
+  propertyName: Bet
   _refActorParams:
     type: 1
     specificIndex: 
@@ -35,3 +35,4 @@ MonoBehaviour:
     subDeckIndex: 0
   refActorPropertyName: 
   propertyValueAction: 0
+  valueSource: 1

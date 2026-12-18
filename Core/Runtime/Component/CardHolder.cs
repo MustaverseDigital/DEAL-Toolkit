@@ -45,6 +45,12 @@ namespace Mustaverse.DEAL
         public readonly Dictionary<string, GenericProperty> CustomProperties = new Dictionary<string, GenericProperty>();
 
         /// <summary>
+        /// Raised after a stored value of this holder was set on this device: the value's name and its new content.
+        /// A label that shows a value (chips, a pot) listens here instead of looking every frame.
+        /// </summary>
+        public event Action<string, GenericProperty> CustomPropertyChanged;
+
+        /// <summary>
         /// Transfer a single card to another holder
         /// </summary>
         /// <param name="c"> The card to transfer </param>
@@ -158,9 +164,39 @@ namespace Mustaverse.DEAL
             // by replacing it with HiddenCardSO instead of nulling it (which was previously broken).
             // An empty receiver list means no per-player visibility filtering is in effect
             // (offline/single-client play never populates AllPlayerIds) — never hide from ourselves then.
-            if (syncCardReceivers != null && syncCardReceivers.Length > 0 && !syncCardReceivers.Contains(DealEngine.Instance.LocalAvatarId))
+            // A seat this device plays itself — a computer player it hosts, or another person sharing the
+            // device — keeps its data here too: without it this device could not judge that seat's cards.
+            // What the screen may show of such a hand is a separate question, see ShowsFaceOnThisScreen.
+            if (syncCardReceivers != null && syncCardReceivers.Length > 0 && !syncCardReceivers.Contains(DealEngine.Instance.LocalAvatarId)
+                && !IsPlayedOnThisDevice)
             {
                 c.HideCardData();
+            }
+        }
+
+        /// <summary> True when this pile belongs to a seat that this device plays (its own, or one it hosts). </summary>
+        public bool IsPlayedOnThisDevice => avatar != null && avatar.IsMine;
+
+        /// <summary>
+        /// Whether this screen draws the cards of this pile face up. Table piles always; a seat's hand
+        /// according to the game's <see cref="GlobalInfoSO.LocalHands"/> setting.
+        /// </summary>
+        public virtual bool ShowsFaceOnThisScreen
+        {
+            get
+            {
+                if (avatar == null) return true;
+                var engine = DealEngine.Instance;
+                if (engine == null || engine.GlobalInfoSO == null) return true;
+                switch (engine.GlobalInfoSO.LocalHands)
+                {
+                    case LocalHandVisibility.Open:
+                        return true;
+                    case LocalHandVisibility.CurrentPlayerOnly:
+                        return engine.StateMachineComponent != null && engine.StateMachineComponent.CurrentAvatar == avatar;
+                    default:
+                        return avatar == engine.LocalAvatar;
+                }
             }
         }
 
@@ -203,6 +239,7 @@ namespace Mustaverse.DEAL
             }
             CustomProperties[key] = value;
             OnLocalCustomPropertyChanged(key, value);
+            CustomPropertyChanged?.Invoke(key, value);
         }
         
         protected virtual void OnLocalCustomPropertyChanged(string key, GenericProperty value)

@@ -66,7 +66,11 @@ namespace Mustaverse.DEAL.Pattern
         /// SuitMatch   → "S:{key}:{stack}"
         /// NumberMatch → "N:{key}:{stack}"
         /// NumberChain → "C:{startKey}:{stack}:{cardCount}"
+        /// ExactMatch  → "E:{composedKey}:{stack}"          (V2; key = number*100+suit)
+        /// SuitChain   → "SC:{composedKey}:{stack}:{cardCount}" (V2)
         /// Ordered by Type asc then Key asc (matches list is already ordered).
+        /// V2 group multiplicity = repeated identical entries (one per group).
+        /// Pre-v2 readers ignore the unknown E/SC tokens.
         /// </summary>
         public string Serialize()
         {
@@ -87,6 +91,13 @@ namespace Mustaverse.DEAL.Pattern
                         break;
                     case PatternType.NumberChain:
                         sb.Append("C:").Append(m.Key).Append(':').Append(m.StackCount)
+                          .Append(':').Append(m.CardCount);
+                        break;
+                    case PatternType.ExactMatch:
+                        sb.Append("E:").Append(m.Key).Append(':').Append(m.StackCount);
+                        break;
+                    case PatternType.SuitChain:
+                        sb.Append("SC:").Append(m.Key).Append(':').Append(m.StackCount)
                           .Append(':').Append(m.CardCount);
                         break;
                 }
@@ -143,6 +154,29 @@ namespace Mustaverse.DEAL.Pattern
                                 Key = cKey,
                                 StackCount = cStack,
                                 CardCount = cCards,
+                            });
+                        break;
+                    case "E":
+                        if (TryParse(parts[1], out int eKey) && TryParse(parts[2], out int eStack))
+                            matches.Add(new PatternMatch
+                            {
+                                Type = PatternType.ExactMatch,
+                                Key = eKey,
+                                StackCount = eStack,
+                                CardCount = eStack,
+                            });
+                        break;
+                    case "SC":
+                        if (parts.Length >= 4 &&
+                            TryParse(parts[1], out int scKey) &&
+                            TryParse(parts[2], out int scStack) &&
+                            TryParse(parts[3], out int scCards))
+                            matches.Add(new PatternMatch
+                            {
+                                Type = PatternType.SuitChain,
+                                Key = scKey,
+                                StackCount = scStack,
+                                CardCount = scCards,
                             });
                         break;
                 }

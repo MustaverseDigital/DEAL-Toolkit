@@ -17,8 +17,33 @@ namespace Mustaverse.DEAL.Status
     ///   OnExpire  → called when status expires or is manually removed
     ///   OnStack   → called when additional stacks are added to an existing instance
     /// </summary>
-    public abstract class StatusSO : ScriptableObject
+    public abstract partial class StatusSO : ScriptableObject, Mustaverse.DEAL.Blocks.IDealBlock
     {
+        /// <summary>
+        /// What this status does as configured, in plain language: the type's one-sentence summary plus
+        /// how long it lasts and whether it stacks. Override to state the actual numbers.
+        /// </summary>
+        public virtual string Describe()
+        {
+            var attribute = (Mustaverse.DEAL.Blocks.DealBlockAttribute)System.Attribute.GetCustomAttribute(
+                GetType(), typeof(Mustaverse.DEAL.Blocks.DealBlockAttribute), false);
+            string what = attribute != null && !string.IsNullOrEmpty(attribute.SummaryIn(Mustaverse.DEAL.Blocks.DealText.Language))
+                ? attribute.SummaryIn(Mustaverse.DEAL.Blocks.DealText.Language)
+                : Mustaverse.DEAL.Blocks.DealBlockDescriber.DisplayName(GetType());
+            string lasts = duration < 0
+                ? Mustaverse.DEAL.Blocks.DealText.Pick("permanent", "永久")
+                : duration == 0
+                    ? Mustaverse.DEAL.Blocks.DealText.Pick("instant", "立即生效")
+                    : Mustaverse.DEAL.Blocks.DealText.Pick($"lasts {duration} round(s)", $"持續 {duration} 回合");
+            string stacks = !stackable
+                ? ""
+                : maxStacks > 0
+                    ? Mustaverse.DEAL.Blocks.DealText.Pick($", stacks up to {maxStacks}", $"，最多疊 {maxStacks} 層")
+                    : Mustaverse.DEAL.Blocks.DealText.Pick(", stacks", "，可疊層");
+            return what.TrimEnd('.', '。', ' ') + Mustaverse.DEAL.Blocks.DealText.Pick(" (", "（") + lasts + stacks +
+                   Mustaverse.DEAL.Blocks.DealText.Pick(")", "）");
+        }
+
         [Header("Duration")]
         [Tooltip("Rounds this status lasts. -1 = permanent, 0 = instant (apply & remove).")]
         [SerializeField] private int duration = 1;

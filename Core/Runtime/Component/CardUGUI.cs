@@ -50,14 +50,56 @@ namespace Mustaverse.DEAL
             if (ViewManager.Instance != null)
                 ViewManager.Instance.OnCardHighlight -= ShowSuitSelectionHighlight;
         }
+        private Sprite _backSprite;
+        private bool _backSpriteKept;
+        private Sprite _faceSprite;
+        private static Sprite _sharedBack;
+        private static Texture _sharedBackSource;
+        private Texture _faceSource;
+
         public override void initCard()
         {
             if (CardSO == null || cardSprite == null)
                 return;
-                
-            var sp = Sprite.Create((Texture2D)CardSO.PortraitF, new Rect(0.0f, 0.0f, CardSO.PortraitF.width, CardSO.PortraitF.height), new Vector2(0.5f, 0.5f), 100.0f);
-            cardSprite.sprite = sp;
+
+            RefreshFace();
             ResetCardData();
+        }
+
+        public override void RefreshFace()
+        {
+            if (CardSO == null || cardSprite == null)
+                return;
+
+            // The prefab starts on its back image; keep it so a card can be turned face down again.
+            if (!_backSpriteKept)
+            {
+                _backSprite = cardSprite.sprite;
+                _backSpriteKept = true;
+            }
+
+            // Face down: the data is hidden from this device (HiddenCardSO has no face), or the card
+            // lies in a hand this screen does not show.
+            // The back comes from the card's own back image. A card whose data is hidden has none, so it
+            // borrows the back last seen on any card, and only then falls back to the prefab's image.
+            if (CardSO.PortraitB != null && (_sharedBack == null || _sharedBackSource != CardSO.PortraitB))
+            {
+                _sharedBackSource = CardSO.PortraitB;
+                _sharedBack = Sprite.Create((Texture2D)CardSO.PortraitB, new Rect(0.0f, 0.0f, CardSO.PortraitB.width, CardSO.PortraitB.height), new Vector2(0.5f, 0.5f), 100.0f);
+            }
+
+            if (IsFaceDown || CardSO.PortraitF == null)
+            {
+                cardSprite.sprite = _sharedBack != null ? _sharedBack : _backSprite;
+                return;
+            }
+
+            if (_faceSprite == null || _faceSource != CardSO.PortraitF)
+            {
+                _faceSource = CardSO.PortraitF;
+                _faceSprite = Sprite.Create((Texture2D)CardSO.PortraitF, new Rect(0.0f, 0.0f, CardSO.PortraitF.width, CardSO.PortraitF.height), new Vector2(0.5f, 0.5f), 100.0f);
+            }
+            cardSprite.sprite = _faceSprite;
         }
 
         public override void FollowPointer(Vector3 pointerPosition, int slot = 0)

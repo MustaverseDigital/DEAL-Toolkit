@@ -4,7 +4,9 @@
     "references": [
         "Mustaverse.DEAL.Runtime",
         "Mustaverse.DEAL.Core",
-        "Mustaverse.DEAL.Poker"
+        "Mustaverse.DEAL.Poker",
+        "Mustaverse.DEAL.Editor",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

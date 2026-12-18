@@ -187,5 +187,38 @@ namespace Mustaverse.DEAL.Tests
             registry.Clear();
             Assert.AreEqual(0, registry.Count);
         }
+
+        // ─── Property floors (score minimums, e.g. Multiplier >= 1) ─────
+
+        [Test]
+        public void PropertyFloor_ClampsBelowFloor()
+        {
+            CommandProcessor.ClearPropertyFloors();
+            CommandProcessor.SetPropertyFloor("Multiplier", 1);
+            Assert.AreEqual(1, CommandProcessor.ClampToFloor("Multiplier", -14));
+            Assert.AreEqual(1, CommandProcessor.ClampToFloor("Multiplier", 0));
+            Assert.AreEqual(1, CommandProcessor.ClampToFloor("Multiplier", 1));
+            Assert.AreEqual(7, CommandProcessor.ClampToFloor("Multiplier", 7));
+            CommandProcessor.ClearPropertyFloors();
+        }
+
+        [Test]
+        public void PropertyFloor_UnregisteredKey_Identity()
+        {
+            CommandProcessor.ClearPropertyFloors();
+            Assert.AreEqual(-99, CommandProcessor.ClampToFloor("Multiplier", -99));
+            Assert.AreEqual(-5, CommandProcessor.ClampToFloor("BaseScore", -5));
+        }
+
+        [Test]
+        public void PropertyFloor_ReRegistrationOverwrites()
+        {
+            CommandProcessor.ClearPropertyFloors();
+            CommandProcessor.SetPropertyFloor("Multiplier", 1);
+            CommandProcessor.SetPropertyFloor("Multiplier", 3);
+            Assert.AreEqual(3, CommandProcessor.ClampToFloor("Multiplier", 2));
+            CommandProcessor.ClearPropertyFloors();
+        }
+
     }
 }

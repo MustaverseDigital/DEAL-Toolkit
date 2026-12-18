@@ -32,6 +32,9 @@ namespace Mustaverse.DEAL.UI
         [SerializeField]
         private DialogMask mask;
 
+        /// <summary>目前有沒有對話框真的在畫面上(給卡住偵測用:鎖著但沒有對話框 = 不是在等玩家讀)。</summary>
+        public bool HasOpenDialog => _dialogStack.Count > 0 && _dialogStack.Peek() != null && _dialogStack.Peek().IsShown;
+
         public void OpenDialog(Avatar avatar, PopDialogData data)
         {
             var properties = avatar.deck[0].CustomProperties;
@@ -43,8 +46,45 @@ namespace Mustaverse.DEAL.UI
             var dialog = string.IsNullOrEmpty(data.DialogKey) ? 
                 LoadDialog(data.DialogType) : 
                 LoadDialog(data.DialogKey);
+            var pacing = Pacing;
+            if (pacing == null)
+            {
+                dialog.InitDialog(avatar, data);
+                StartCoroutine(OpenDialogCoroutine(dialog));
+                return;
+            }
+            // The flow already waits for the answer, so opening a little later changes nothing in the rules
+            dialog.PrepareShowDialog();
+            StartCoroutine(PacedOpen(pacing, dialog, avatar, data));
+        }
+
+        private DialogPacing _pacing;
+        private bool _pacingLooked;
+
+        /// <summary> The optional <see cref="DialogPacing"/> on this object (null: dialogs open at once, as before). </summary>
+        public DialogPacing Pacing
+        {
+            get
+            {
+                if (!_pacingLooked) { _pacing = GetComponent<DialogPacing>(); _pacingLooked = true; }
+                return _pacing;
+            }
+        }
+
+        private IEnumerator PacedOpen(DialogPacing pacing, DialogBase dialog, Avatar avatar, PopDialogData data)
+        {
+            if (pacing.WaitForCards)
+            {
+                // Cards dealt in the same step are laid out a frame or two later; let them start moving first
+                yield return null;
+                yield return null;
+                // A card that never arrives (hidden mid-glide) must not hold the dialog back for ever
+                float giveUpAt = Time.realtimeSinceStartup + 3f;
+                while (CardGlide.AnyMoving && Time.realtimeSinceStartup < giveUpAt) yield return null;
+            }
+            if (pacing.PauseBeforeDialog > 0f) yield return new WaitForSecondsRealtime(pacing.PauseBeforeDialog);
             dialog.InitDialog(avatar, data);
-            StartCoroutine(OpenDialogCoroutine(dialog));
+            yield return OpenDialogCoroutine(dialog);
         }
         
         public IEnumerator OpenDialogCoroutine(DialogBase dialog)
@@ -108,6 +148,12 @@ namespace Mustaverse.DEAL.UI
             // Check if the dialogPrefab is prefab or an instance, only instantiate if it's a prefab
             var dialog = dialogPrefab.gameObject.scene.IsValid() ? dialogPrefab : Instantiate(dialogPrefab, parent);
             dialog.gameObject.SetActive(false);
+            var pacing = Pacing;
+            if (pacing != null)
+            {
+                pacing.Place(dialog);
+                if (mask != null) mask.MaskColor = new Color(mask.MaskColor.r, mask.MaskColor.g, mask.MaskColor.b, pacing.Dim);
+            }
             dialog.OnOpenDialog += () =>
             {
                 DealLogger.Log(LogCategory.UI, $"Dialog '{dialog.name}' opening, transition lock acquired");

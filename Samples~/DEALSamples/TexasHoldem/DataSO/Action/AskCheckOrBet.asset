@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-6570459362651391895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: Check
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 1
+--- !u!114 &-1540141495685631790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: Bet
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 2
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b6dc71d5a4aa949949b65ce6468f55, type: 3}
+  m_Name: AskCheckOrBet
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.Action.ShowDialogAction
+  targetActorParams:
+    type: 1
+    specificIndex: 
+    indexOffset: 0
+    subDeckIndex: 0
+  dialogType: 1
+  dialogKey: 
+  callbackActionName: th_move
+  displayText:
+  - Your move
+  - Nobody has bet. Check, or bet 20.
+  dialogPropertiesArray:
+    props:
+    - propertyType: 1
+      property: {fileID: -6570459362651391895}
+    - propertyType: 1
+      property: {fileID: -1540141495685631790}

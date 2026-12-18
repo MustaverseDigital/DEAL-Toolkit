@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: def0df6374f269b49b6509d4a07ae22b, type: 3}
+  m_Name: CrazyEights_DrawPile
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.TileSO
+  displayName: Draw pile
+  Index: 0
+  CardPool:
+  - {fileID: 11400000, guid: 4c4990bddb6f7874aba11b01c1627856, type: 2}
+  - {fileID: 11400000, guid: 58d8badc65add3d4ba4f90597d8c2b55, type: 2}
+  - {fileID: 11400000, guid: 6d21cebeeddee96439c4b34305f0001f, type: 2}
+  - {fileID: 11400000, guid: 778ee198cd5811c4b82f784887eb404b, type: 2}
+  - {fileID: 11400000, guid: b6ee27caaaff7604d9e96600de7a7065, type: 2}
+  - {fileID: 11400000, guid: da426dd1531ef35438fca6c6e540b069, type: 2}
+  - {fileID: 11400000, guid: 4dbb8b5b722b4be4cb5f066b4eb90ed7, type: 2}
+  - {fileID: 11400000, guid: 5a736ab544090a64aa38b30b3da59bff, type: 2}
+  - {fileID: 11400000, guid: eac848b5e65d16b4a8710b270cde8101, type: 2}
+  - {fileID: 11400000, guid: 24101747ff85867408b7bda04b5cfd2b, type: 2}
+  - {fileID: 11400000, guid: 3bd9202cf80d62547976c484f5e7d29c, type: 2}
+  - {fileID: 11400000, guid: 1cf3ee0ad9a44024abb43bf6f5e18fa2, type: 2}
+  - {fileID: 11400000, guid: 722ccc8dbf1a76b428cbc273a8a57e46, type: 2}
+  - {fileID: 11400000, guid: d018d9a63ae486740938f7674f93f014, type: 2}
+  - {fileID: 11400000, guid: 080e81698f1b6594abd14468a906dd4c, type: 2}
+  - {fileID: 11400000, guid: 72fc07d2eda4a9d45915327a1a9542c7, type: 2}
+  - {fileID: 11400000, guid: 246bf2932ae79a04ca2febb640e8c989, type: 2}
+  - {fileID: 11400000, guid: 51245e75f3fdccb40b7b81f3897aabc0, type: 2}
+  - {fileID: 11400000, guid: 6cf502094e87f9d42a4b1797843613c4, type: 2}
+  - {fileID: 11400000, guid: 53d020d0178c5fc48bfd2713a394aeed, type: 2}
+  - {fileID: 11400000, guid: 4abfa33e7c2e38e4fb08b54c3ee9b370, type: 2}
+  - {fileID: 11400000, guid: dc71c7b7fcd5069498b4c178f0ca921c, type: 2}
+  - {fileID: 11400000, guid: 41866983d6adc704b866ee665d0e9a41, type: 2}
+  - {fileID: 11400000, guid: 3c6478d050702764e978539e92020b38, type: 2}
+  - {fileID: 11400000, guid: c26e2d55d8ca09d458800c2106a004cc, type: 2}
+  - {fileID: 11400000, guid: cfbbc555bb4f7cf40997d61382126c97, type: 2}
+  - {fileID: 11400000, guid: 38ec551d45ba0ca43802d7ff3b4b6b54, type: 2}
+  - {fileID: 11400000, guid: 94652be614e92c2409d4b3495d847927, type: 2}
+  - {fileID: 11400000, guid: 69ebedecc75198841bfe346c475b7c20, type: 2}
+  - {fileID: 11400000, guid: c8a26d0d99e3c4c448935ea8bfec0cfe, type: 2}
+  - {fileID: 11400000, guid: 806d61536c64a1f4eac28ae3e85e9779, type: 2}
+  - {fileID: 11400000, guid: 09283fc1ca3909e4ea2c57dc67523670, type: 2}
+  - {fileID: 11400000, guid: b5918f55a54e8e545a1888b47c537976, type: 2}
+  - {fileID: 11400000, guid: 9ff528614b3af524ebfde3e759980782, type: 2}
+  - {fileID: 11400000, guid: 58d029882093a9c47be535d5e6d12927, type: 2}
+  - {fileID: 11400000, guid: b377b6ccf71334e4ebcf6cbe52e32225, type: 2}
+  - {fileID: 11400000, guid: 80927481c1a9b1d4d83deb99e08b0f7c, type: 2}
+  - {fileID: 11400000, guid: cb0d9709d88afad4189dad1fb41a8f1d, type: 2}
+  - {fileID: 11400000, guid: ae05c5d0143c0174c810d95874157bb6, type: 2}
+  - {fileID: 11400000, guid: 50a80c1f9c54f2a4482f67b6934211f8, type: 2}
+  - {fileID: 11400000, guid: 13c9b8dcdf210b34ebca54bd5e1ee91d, type: 2}
+  - {fileID: 11400000, guid: 423c2fe80c4c8974ea9a89198d099863, type: 2}
+  - {fileID: 11400000, guid: 9ad3b70f0d0468846a274a258716e84d, type: 2}
+  - {fileID: 11400000, guid: 1d6ff6c2f0d7ff24fa6a83b955fed798, type: 2}
+  - {fileID: 11400000, guid: 1e5efdc13b7c1c148bf1a29f1525fff3, type: 2}
+  - {fileID: 11400000, guid: 43547522421d99b4fbcc8eeb600a1857, type: 2}
+  - {fileID: 11400000, guid: 247c2d5a742d43a46bd3e19638f8f8b9, type: 2}
+  - {fileID: 11400000, guid: fa601d9b33e76174fbe2cf42cf3973b7, type: 2}
+  - {fileID: 11400000, guid: 8516dde11c1307c4eae911aa24a2febd, type: 2}
+  - {fileID: 11400000, guid: d765af3389aa81b4ca9c22ea2d42b0bf, type: 2}
+  - {fileID: 11400000, guid: 2c79f2047a3aab74d9f1232369fc56e3, type: 2}
+  - {fileID: 11400000, guid: 3360450ec2871224b86d38b1d48a2142, type: 2}
+  Pool_Mode: 0
+  WeightedCardPool: []

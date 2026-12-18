@@ -1,3 +1,4 @@
+using Mustaverse.DEAL.Blocks;
 using System.Linq;
 using Mustaverse.DEAL.Event;
 using Mustaverse.DEAL.UI;
@@ -6,6 +7,11 @@ using UnityEngine;
 namespace Mustaverse.DEAL.FSM.Action
 {
     [CreateAssetMenu(menuName = "DEAL/FSM/Action/UI/Show Dialog", fileName = "ShowDialogAction")]
+    [DealBlock(DealBlockIntent.PlayerChoice,
+        "Opens a dialog for the chosen players (confirm, single choice, slider, dropdown or timed) and stores the answer on the player.",
+        "對指定玩家開啟對話框（確認、單選、滑桿、下拉或限時），並把回答存在玩家身上。",
+        Notes = "Pair it with WaitEventCondition using the callback name; set it to Every Chosen Player when several players answer.",
+        NotesZh = "搭配 WaitEventCondition 使用，名稱填回呼名稱；要等多位玩家都回答時，把它設成「每位指定玩家」。")]
     public class ShowDialogAction : ScriptableAction
     {
         [SerializeField] private ActionActorParams targetActorParams;

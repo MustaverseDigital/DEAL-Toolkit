@@ -135,6 +135,8 @@ namespace Mustaverse.DEAL.CardTrait.Editor
             var nameProp = element.FindPropertyRelative("name");
             var traitInfoProp = element.FindPropertyRelative("traitInfo");
             var traitObj = traitInfoProp.objectReferenceValue;
+            var pathProp = element.FindPropertyRelative("resourcePath");
+            bool isDeferred = traitObj == null && pathProp != null && !string.IsNullOrEmpty(pathProp.stringValue);
 
             bool isInstance = traitObj != null && AssetDatabase.IsSubAsset(traitObj);
             bool isShared = traitObj != null && !isInstance;
@@ -162,7 +164,10 @@ namespace Mustaverse.DEAL.CardTrait.Editor
             x += foldoutW;
 
             // Badge
-            if (traitObj == null)
+            if (isDeferred)
+                EditorGUI.LabelField(new Rect(x, y, badgeW, h),
+                    new GUIContent("Lazy", "延遲載入:只存 Resources 路徑,用到時才載。\n" + pathProp.stringValue), _sharedBadgeStyle);
+            else if (traitObj == null)
                 EditorGUI.LabelField(new Rect(x, y, badgeW, h), "None", EditorStyles.miniLabel);
             else if (isInstance)
                 EditorGUI.LabelField(new Rect(x, y, badgeW, h), "Instance", _instanceBadgeStyle);
@@ -175,7 +180,25 @@ namespace Mustaverse.DEAL.CardTrait.Editor
             x += nameW + 2;
 
             // TraitInfo reference field
-            if (isInstance)
+            if (isDeferred)
+            {
+                // 顯示路徑指向的資產;換成另一個 Resources 底下的資產時維持延遲載入,
+                // 換成 Resources 以外的資產時改回直接引用。
+                var shown = TraitInfoLoader.Current.Load(pathProp.stringValue);
+                EditorGUI.BeginChangeCheck();
+                var picked = EditorGUI.ObjectField(new Rect(x, y, traitW, h), shown, typeof(TraitInfo), false) as TraitInfo;
+                if (EditorGUI.EndChangeCheck())
+                {
+                    if (picked == null) pathProp.stringValue = "";
+                    else if (TryGetResourcesPath(picked, out var newPath)) pathProp.stringValue = newPath;
+                    else
+                    {
+                        traitInfoProp.objectReferenceValue = picked;
+                        pathProp.stringValue = "";
+                    }
+                }
+            }
+            else if (isInstance)
             {
                 EditorGUI.BeginDisabledGroup(true);
                 EditorGUI.PropertyField(new Rect(x, y, traitW, h), traitInfoProp, GUIContent.none);
@@ -213,7 +236,7 @@ namespace Mustaverse.DEAL.CardTrait.Editor
                         var savePath = EditorUtility.SaveFilePanelInProject(
                             "Save Trait As Shared Asset", traitObj.name, "asset",
                             "Choose where to save this trait as a shared asset.",
-                            "Assets/AuraBattle/Resources/DataSO/TraitSO");
+                            string.IsNullOrEmpty(ownerPath) ? "Assets" : System.IO.Path.GetDirectoryName(ownerPath).Replace('\\', '/'));
                         if (!string.IsNullOrEmpty(savePath))
                         {
                             var clone = Object.Instantiate(traitObj);
@@ -294,6 +317,20 @@ namespace Mustaverse.DEAL.CardTrait.Editor
                 // Instance: always editable
                 DrawInlineEditor(editor, new Rect(inlineX, y, inlineW, 0));
             }
+        }
+
+        /// <summary>資產在 Resources 資料夾底下時,回傳 <c>Resources.Load</c> 用的路徑(不含副檔名)。</summary>
+        public static bool TryGetResourcesPath(Object asset, out string resourcesPath)
+        {
+            resourcesPath = null;
+            var path = asset != null ? AssetDatabase.GetAssetPath(asset) : null;
+            if (string.IsNullOrEmpty(path)) return false;
+            const string marker = "/Resources/";
+            int i = path.LastIndexOf(marker, StringComparison.Ordinal);
+            if (i < 0) return false;
+            var rest = path.Substring(i + marker.Length);
+            resourcesPath = System.IO.Path.ChangeExtension(rest, null).Replace('\\', '/');
+            return !string.IsNullOrEmpty(resourcesPath);
         }
 
         private void DrawInlineEditor(UnityEditor.Editor editor, Rect startRect)

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491f0e744b324cf9976c1d1560a83f10, type: 3}
+  m_Name: Showdown
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.ScriptableState
+  entryActions:
+  - {fileID: 11400000, guid: 5dcef36354283814fac635f69bb004fc, type: 2}
+  - {fileID: 11400000, guid: 039828d35eadb3a4a951c565c0c190fe, type: 2}
+  - {fileID: 11400000, guid: 1a16250ada5e8494ca880f1a0a99c54f, type: 2}
+  - {fileID: 11400000, guid: f1b16fdfc6b869c43ad2e626f6b5cb97, type: 2}
+  - {fileID: 11400000, guid: b8ecbe6602899994f94cc039d4eaa363, type: 2}
+  - {fileID: 11400000, guid: 37bce353b50fe524690f5bc3c41ac958, type: 2}
+  exitActions: []
+  updateActions: []

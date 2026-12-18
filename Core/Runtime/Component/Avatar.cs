@@ -5,6 +5,7 @@ using Mustaverse.DEAL.Event;
 using Mustaverse.DEAL.FSM;
 using Mustaverse.DEAL.Helper;
 using Mustaverse.DEAL.UI;
+using Mustaverse.DEAL.Utility;
 using UnityEngine;
 using TMPro;
 
@@ -106,7 +107,8 @@ namespace Mustaverse.DEAL
                     OnDialogVoid(data);
                     break;
                 case DialogType.SingleSelect:
-                    var choice = Random.Range(0, data.DialogProperties.Length);
+                    // The game's seeded numbers when there are any, so the same seed plays the same game.
+                    var choice = RNGProvider.Range(0, data.DialogProperties.Length);
                     OnDialogSingleProperty(data, data.DialogProperties[choice]);
                     break;
                 case DialogType.IntSlider:
@@ -189,7 +191,7 @@ namespace Mustaverse.DEAL
             // randomize the order of the cards in each group
             foreach (var g in group)
             {
-                g.ShuffleCards();
+                RNGProvider.Shuffle(g);
             }
             // return the groups
             return group;

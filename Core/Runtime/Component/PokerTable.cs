@@ -79,13 +79,13 @@ namespace Mustaverse.DEAL
 
                 case CardModificationType.AddNumber:
                     int currentAdd = selectedCard.CardSO.Number();
-                    int newNumberAdd = currentAdd == 13 ? 1 : currentAdd + 1;
+                    int newNumberAdd = pokerTable.GetModifiedNumber(currentAdd, 1);
                     pokerTable.ChangeNumber(selectedCard, newNumberAdd);
                     break;
 
                 case CardModificationType.MinusNumber:
                     int currentMinus = selectedCard.CardSO.Number();
-                    int newNumberMinus = currentMinus == 1 ? 13 : currentMinus - 1;
+                    int newNumberMinus = pokerTable.GetModifiedNumber(currentMinus, -1);
                     pokerTable.ChangeNumber(selectedCard, newNumberMinus);
                     break;
             }
@@ -98,6 +98,28 @@ namespace Mustaverse.DEAL
     /// </summary>
     public class PokerTable : BaseTable, IEventListener
     {
+        /// <summary>Ordinary poker's A–K range; the fallback when no table is around to ask.</summary>
+        public const int DefaultMaxCardNumber = 13;
+
+        [Header("Card Number Range")]
+        [SerializeField, Min(1)] private int maxCardNumber = DefaultMaxCardNumber;
+
+        /// <summary>Configured by each game; ordinary poker keeps its 13-rank default.</summary>
+        public int MaxCardNumber => Math.Max(1, maxCardNumber);
+
+        /// <summary>Shared arithmetic for direct modifiers and legacy selection events.</summary>
+        public int GetModifiedNumber(int currentNumber, int modification, bool wrapAround = true)
+            => GetModifiedNumber(currentNumber, modification, MaxCardNumber, wrapAround);
+
+        /// <summary>Table-less form of <see cref="GetModifiedNumber(int,int,bool)"/> for editor previews and tests.</summary>
+        public static int GetModifiedNumber(int currentNumber, int modification, int maxNumber, bool wrapAround = true)
+        {
+            long value = (long)currentNumber + modification;
+            int maximum = Math.Max(1, maxNumber);
+            if (!wrapAround) return (int)Math.Max(1L, Math.Min(maximum, value));
+            return (int)(((value - 1) % maximum + maximum) % maximum) + 1;
+        }
+
         // 選擇模式管理
         private SelectionMode _currentSelectionMode;
         private readonly CardModificationSelectionMode _cardModificationMode = new CardModificationSelectionMode();
@@ -147,9 +169,10 @@ namespace Mustaverse.DEAL
                             }
                             else
                             {
+                                var source = _currentSourceCard;
                                 foreach (var cardId in data.targetCardIds)
                                 {
-                                    ChangeSpecificCardSuit(cardId, data.newSuit);
+                                    ChangeSpecificCardSuit(cardId, data.newSuit, source);
                                 }
                             }
                         }
@@ -229,7 +252,7 @@ namespace Mustaverse.DEAL
         }
 
         /// <summary>
-        /// 清除當前選取的修改器卡牌追蹤（由GemCard調用）
+        /// 清除當前選取的修改器卡牌追蹤（由遊戲層的卡片呼叫）
         /// </summary>
         private void ClearCurrentSelectedModifierCard(BaseCard card)
         {
@@ -243,7 +266,7 @@ namespace Mustaverse.DEAL
         }
 
         /// <summary>
-        /// 檢查是否正在進行互斥取消（由GemCard調用）
+        /// 檢查是否正在進行互斥取消（由遊戲層的卡片呼叫）
         /// </summary>
         public bool IsPerformingExclusiveCancel()
         {
@@ -377,9 +400,10 @@ namespace Mustaverse.DEAL
         public void ChangeAllCardsSuit(GlobalEnum.PokerSuit newSuit)
         {
             var allCards = GetAllCardsOnTable();
+            var source = _currentSourceCard;
             foreach (var card in allCards)
             {
-                ChangeSuit(card, newSuit);
+                ChangeSuit(card, newSuit, source);
             }
             // BroadcastCardSOChangeEvent(newSuit); // 移除事件廣播，交由外部處理
         }
@@ -388,12 +412,15 @@ namespace Mustaverse.DEAL
         /// 改變指定卡牌的花色
         /// </summary>
         public void ChangeSpecificCardSuit(int cardId, GlobalEnum.PokerSuit newSuit)
+            => ChangeSpecificCardSuit(cardId, newSuit, _currentSourceCard);
+
+        private void ChangeSpecificCardSuit(int cardId, GlobalEnum.PokerSuit newSuit, BaseCard source)
         {
             var allCards = GetAllCardsOnTable();
             var card = allCards.FirstOrDefault(c => NetworkEventSystem.GetUniqueId(c) == cardId);
             if (card != null)
             {
-                ChangeSuit(card, newSuit);
+                ChangeSuit(card, newSuit, source);
                 // BroadcastCardSOChangeEvent(newSuit, new int[] { cardId }); // 移除事件廣播，交由外部處理
             }
         }
@@ -402,46 +429,92 @@ namespace Mustaverse.DEAL
         /// 改變卡牌花色
         /// </summary>
         public void ChangeSuit(BaseCard card, GlobalEnum.PokerSuit newSuit)
+            => ChangeSuit(card, newSuit, _currentSourceCard);
+
+        public void ChangeSuit(BaseCard card, GlobalEnum.PokerSuit newSuit, BaseCard source)
         {
             if (card == null || card.CardSO == null) return;
             var newCardSO = FindCardSO(so => so.Number() == card.CardSO.Number() && so.Suit() == newSuit);
-            ChangeCardDataSO(card, newCardSO);
-            
-            // 成功觸發ChangeCardSO事件後，標記原卡為已使用
-            if (_currentSourceCard != null)
+            // 找不到目標 CardSO(例如關卡 tile pool 沒收錄該牌)時整個轉化視為失敗:
+            // 不得標記來源寶石已使用、也不得播放轉化演出,否則玩家白白消耗寶石。
+            if (newCardSO == null)
             {
-                // 檢查是否有 MarkAsUsed 方法，如果有則調用
-                var markAsUsedMethod = _currentSourceCard.GetType().GetMethod("MarkAsUsed");
-                if (markAsUsedMethod != null)
-                {
-                    markAsUsedMethod.Invoke(_currentSourceCard, null);
-                }
-                _currentSourceCard = null; // 清除原卡追蹤
-                _currentSelectedModifierCard = null; // 清除選取的修改器卡牌追蹤
+                DealLogger.LogWarning(LogCategory.Card,
+                    $"ChangeSuit: no CardSO for suit={newSuit} number={card.CardSO.Number()} in any GlobalInfoSO tile pool — transmute aborted, source gem not consumed.");
+                OnModifierTraitSelectionCancelled();
+                return;
             }
+            PrepareTransmute(card, source);
+            ChangeCardDataSO(card, newCardSO);
+            FinishTransmute(card, source);
         }
 
         /// <summary>
         /// 改變卡牌點數
         /// </summary>
         public void ChangeNumber(BaseCard card, int newNumber)
+            => ChangeNumber(card, newNumber, _currentSourceCard);
+
+        public void ChangeNumber(BaseCard card, int newNumber, BaseCard source)
         {
             if (card == null || card.CardSO == null) return;
             var newCardSO = FindCardSO(so => so.Suit() == card.CardSO.Suit() && so.Number() == newNumber);
-            ChangeCardDataSO(card, newCardSO);
-            
-            // 成功觸發ChangeCardSO事件後，標記原卡為已使用
-            if (_currentSourceCard != null)
+            if (newCardSO == null)
             {
-                // 檢查是否有 MarkAsUsed 方法，如果有則調用
-                var markAsUsedMethod = _currentSourceCard.GetType().GetMethod("MarkAsUsed");
-                if (markAsUsedMethod != null)
-                {
-                    markAsUsedMethod.Invoke(_currentSourceCard, null);
-                }
-                _currentSourceCard = null; // 清除原卡追蹤
-                _currentSelectedModifierCard = null; // 清除選取的修改器卡牌追蹤
+                DealLogger.LogWarning(LogCategory.Card,
+                    $"ChangeNumber: no CardSO for suit={card.CardSO.Suit()} number={newNumber} in any GlobalInfoSO tile pool — transmute aborted, source gem not consumed.");
+                OnModifierTraitSelectionCancelled();
+                return;
             }
+            PrepareTransmute(card, source);
+            ChangeCardDataSO(card, newCardSO);
+            FinishTransmute(card, source);
+        }
+
+        // Give presentation a chance to retain the old face before model listeners
+        // rebuild it. The authoritative data change below still happens immediately.
+        private static void PrepareTransmute(BaseCard target, BaseCard source)
+        {
+            if (source == null) return;
+            NetworkEventSystem.BroadcastEvent(EventType.VIEW_EVENT, new BasePayload
+            {
+                eventKey = "PrepareTransmuteCard",
+                data = new CardActionData(source, "Transmute")
+                {
+                    contributingCardIds = NetworkEventSystem.GetUniqueId(target).ToString(),
+                }
+            });
+        }
+
+        /// <summary>
+        /// 轉化收尾 (shared tail of ChangeSuit/ChangeNumber): mark the source gem used,
+        /// broadcast the "TransmuteCard" view event (source gem → changed card) so the
+        /// game layer can play its dissolve/projectile feedback, then clear tracking.
+        /// The card DATA is already changed at this point — the view event is cosmetic
+        /// sequencing only, so scoring never depends on feedback timing.
+        /// </summary>
+        private void FinishTransmute(BaseCard changedCard, BaseCard source)
+        {
+            if (source == null) return;
+
+            // The source card's click ability has been spent; a game's card decides what that means.
+            source.MarkAsUsed();
+
+            NetworkEventSystem.BroadcastEvent(EventType.VIEW_EVENT, new BasePayload
+            {
+                eventKey = "TransmuteCard",
+                data = new CardActionData(source, "Transmute")
+                {
+                    playImmediate = true,
+                    waitForCompletion = false,
+                    // Target card id rides the contributing-cards channel (resolved by
+                    // the game view manager's existing id lookup).
+                    contributingCardIds = NetworkEventSystem.GetUniqueId(changedCard).ToString(),
+                }
+            });
+
+            if (_currentSourceCard == source) _currentSourceCard = null;
+            if (_currentSelectedModifierCard == source) _currentSelectedModifierCard = null;
         }
 
         private void BroadcastSelectionModeHighlight(bool highlight)

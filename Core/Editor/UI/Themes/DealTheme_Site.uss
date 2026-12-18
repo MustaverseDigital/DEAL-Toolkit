@@ -1,0 +1,51 @@
+/* Site — the default look of DEAL's editor tools, taken from the official site.
+   A theme only sets variables on :root. Layout, spacing and text live in DealComponents.uss.
+   To make a theme: copy this file, rename it DealTheme_<Name>.uss, change the values, and put it
+   anywhere in the project. It then shows up in Preferences > DEAL. */
+:root {
+    /* grounds */
+    --deal-bg: #0F0E0C;
+    --deal-surface: #141210;
+    --deal-raised: #1B1917;
+
+    /* text */
+    --deal-text: #EFEAE0;
+    --deal-text-2: #A8A29A;
+    --deal-label: #827C72;
+
+    /* accent, lines, shape */
+    --deal-accent: #C8A75A;
+    --deal-line: rgba(238, 230, 216, 0.15);
+    --deal-line-2: rgba(238, 230, 216, 0.08);
+    --deal-radius: 0px;
+    --deal-border: 1px;
+    /* the heavier line that marks what matters now (whose turn, what just changed) */
+    --deal-border-strong: 2px;
+
+    /* primary button, and text on any solid coloured fill (primary button, value plates) */
+    --deal-primary: #C8A75A;
+    --deal-on-solid: #0F0E0C;
+
+    /* meaning colours */
+    --deal-flow: #5B8DEF;
+    --deal-value: #E08A3C;
+    --deal-card: #9B7BE0;
+    --deal-status: #5DB075;
+    --deal-problem: #D9584A;
+    --deal-paid: #C8A75A;
+
+    /* card suits on a chip: hearts and diamonds, spades and clubs */
+    --deal-suit-red: #F0776B;
+    --deal-suit-black: #EFEAE0;
+
+    /* the graphic table: the cloth, the middle of the table, and cards drawn as cards */
+    --deal-felt: #141210;
+    --deal-felt-middle: #1B1917;
+    --deal-table-radius: 18px;
+    --deal-card-radius: 3px;
+    --deal-card-face: #EFEAE0;
+    --deal-card-ink: #0F0E0C;
+    --deal-card-ink-red: #B3261E;
+    --deal-card-back: #2A2622;
+    --deal-card-back-stripe: #3A3530;
+}

@@ -30,6 +30,11 @@ namespace Mustaverse.DEAL.FSM
         Multiply,
         Divide,
         Set,
+        /// <summary>
+        /// 小數倍率:value 是千分比(1500 = ×1.5)。整數運算、四捨五入(遠離零),
+        /// 各平台結果一致,指令紀錄可重放。見 <see cref="NumberModifyMath"/>。
+        /// </summary>
+        ScalePermille,
     }
 
     [Flags]

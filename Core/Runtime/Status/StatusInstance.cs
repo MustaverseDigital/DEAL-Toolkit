@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Mustaverse.DEAL.Combatant;
+using Mustaverse.DEAL.FSM;
 
 namespace Mustaverse.DEAL.Status
 {
@@ -41,6 +42,28 @@ namespace Mustaverse.DEAL.Status
         /// <summary>Rounds remaining. -1 = permanent. Decremented by TickAll().</summary>
         public int RemainingDuration { get; set; }
 
+        /// <summary>
+        /// When true, the next <see cref="Tick"/> is consumed without decrementing.
+        ///
+        /// Set by <see cref="StatusManager"/> for statuses applied after the player's
+        /// turn has ended (i.e. during the enemy's turn). The round-end tick fires
+        /// moments later, and without this flag a "2 round" debuff applied by an
+        /// enemy would lose its first round before the player ever saw it act —
+        /// and a "1 round" one would never act at all.
+        /// </summary>
+        public bool SkipNextTick { get; set; }
+
+        /// <summary>
+        /// True while the status is live in the manager but its UI announcement is held
+        /// back — <see cref="StatusManager.OnStatusApplied"/> has not fired yet. Used when
+        /// a card applies a status: the logic must land before scoring (so the status acts
+        /// this round), but the icon should pop in step with the card's own feedback, which
+        /// the view queue plays later. Buff bars skip pending instances until revealed.
+        /// </summary>
+        public bool UiPending { get; set; }
+        /// <summary>Stack/duration UI waits for a queued card's impact; logic is already updated.</summary>
+        public bool UiRefreshPending { get; set; }
+
         /// <summary>Current number of stacks.</summary>
         public int CurrentStacks { get; set; }
 
@@ -66,9 +89,31 @@ namespace Mustaverse.DEAL.Status
         {
             if (RemainingDuration < 0) return false; // Permanent
             if (RemainingDuration == 0) return true;  // Instant, already fired
+            if (SkipNextTick)
+            {
+                // Applied after this round's player turn: the round is not "one of ours" yet.
+                SkipNextTick = false;
+                return false;
+            }
             RemainingDuration--;
             return RemainingDuration == 0;
         }
+
+        /// <summary>
+        /// 這個實例的數值倍率(千分比,1000 = 不變),由施加它的詞條決定:
+        /// Slot 2 引擎放大 Slot 1 的狀態、Slot 3 共鳴放大 Slot 3 的狀態。
+        /// 有數值的狀態用 <see cref="Boosted"/> 讀。
+        /// </summary>
+        public int ValueBoostPermille { get; private set; } = 1000;
+
+        /// <summary>重複施加時保留較高的倍率。</summary>
+        public void RaiseValueBoost(int permille)
+        {
+            if (permille > ValueBoostPermille) ValueBoostPermille = permille;
+        }
+
+        public int Boosted(int value) =>
+            ValueBoostPermille == 1000 ? value : NumberModifyMath.ScalePermille(value, ValueBoostPermille);
 
         /// <summary>Helper to get/set int values in CustomData.</summary>
         public int GetInt(string key, int defaultValue = 0)

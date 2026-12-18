@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8114432257515766517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: 10
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 10
+--- !u!114 &-6050571767763335834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: 50
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 50
+--- !u!114 &-1646238442355492059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: All in
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 0
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b6dc71d5a4aa949949b65ce6468f55, type: 3}
+  m_Name: AskBet
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.FSM.Action.ShowDialogAction
+  targetActorParams:
+    type: 1
+    specificIndex: 
+    indexOffset: 0
+    subDeckIndex: 0
+  dialogType: 1
+  dialogKey: 
+  callbackActionName: bj_bet
+  displayText:
+  - Place your bet
+  - The house matches it. Win and the pot is yours.
+  dialogPropertiesArray:
+    props:
+    - propertyType: 1
+      property: {fileID: -8114432257515766517}
+    - propertyType: 1
+      property: {fileID: 595340255795259452}
+    - propertyType: 1
+      property: {fileID: -6050571767763335834}
+    - propertyType: 1
+      property: {fileID: -1646238442355492059}
+--- !u!114 &595340255795259452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7fb985c42f54a0bae7fd8c271b81a0c, type: 3}
+  m_Name: 25
+  m_EditorClassIdentifier: Mustaverse.DEAL.Runtime::Mustaverse.DEAL.Dialog.DialogPropertyItemInt
+  value: 25

@@ -4,6 +4,7 @@ using Mustaverse.DEAL.Event;
 using Mustaverse.DEAL.CardTrait;
 using System;
 using Mustaverse.DEAL.FSM;
+using Mustaverse.DEAL.Modifier;
 
 namespace Mustaverse.DEAL
 {
@@ -27,6 +28,8 @@ namespace Mustaverse.DEAL
         public BaseCard SourceCard { get; private set; }
         public List<BaseCard> SelectedCards { get; private set; } = new List<BaseCard>();
         public List<BaseCard> AvailableCards { get; private set; } = new List<BaseCard>();
+        /// <summary>上一次完成選擇時可被選的牌(Exit 會清掉 AvailableCards,完成後的擴大範圍要用)。</summary>
+        public List<BaseCard> LastAvailableCards { get; private set; } = new List<BaseCard>();
         public int RequiredSelectionCount { get; private set; } = 1;
         
         public event Action<bool> OnSelectionModeChanged;
@@ -104,6 +107,7 @@ namespace Mustaverse.DEAL
             if (!IsActive) return;
             
             var selectedCards = new List<BaseCard>(SelectedCards);
+            LastAvailableCards = new List<BaseCard>(AvailableCards);
             Exit();
             OnSelectionCompleted?.Invoke(selectedCards);
         }
@@ -117,7 +121,7 @@ namespace Mustaverse.DEAL
         }
     }
 
-    public class BaseTable : MonoBehaviour
+    public partial class BaseTable : MonoBehaviour
     {
         [Header("Table Specific Fields")]
         [SerializeField]
@@ -247,6 +251,10 @@ namespace Mustaverse.DEAL
         /// </summary>
         public bool IsModifierTraitSelectionActive => _modifierTraitSelectionMode.IsActive;
 
+        /// <summary>The active targeting trait, for game-layer presentation.</summary>
+        public ModifierTrait ActiveModifierTrait => IsModifierTraitSelectionActive
+            ? _modifierTraitSelectionMode.ActiveModifierTrait : null;
+
         /// <summary>
         /// Game-layer hook for routing ApplyOnClick modifier traits that target
         /// monster entities (<see cref="ModifierTrait.TargetsEnemyEntity"/>) instead
@@ -256,6 +264,16 @@ namespace Mustaverse.DEAL
         /// as the <c>applyTargetHolder</c>.
         /// </summary>
         public static Action<ModifierTrait, BaseCard, int> EnemyEntitySelectionHandler;
+
+        /// <summary>
+        /// Game-layer hook for the gameplay-v2 dual-effect choice: when a clicked card's
+        /// ApplyOnClick trait belongs to a <see cref="ModifierTrait.ExclusiveChoiceGroup"/>
+        /// and no choice is recorded yet, the click is routed here (the game shows a
+        /// "transmute or bonus?" popup, records the pick in ModifierChoiceRegistry, then
+        /// re-drives selection). Unregistered → the default-flag fallback applies.
+        /// Args: (source card, the ApplyOnClick trait that was clicked).
+        /// </summary>
+        public static Action<BaseCard, ModifierTrait> ExclusiveChoiceHandler;
 
         protected virtual void Awake()
         {
@@ -344,11 +362,15 @@ namespace Mustaverse.DEAL
         {
             // Removed cancellation flag reset; rely on IsPicked state only.
 
-            // Check if we're already in selection mode - if so, cancel it instead of entering a new one
+            // Check if we're already in selection mode - if so, cancel it instead of entering a new one.
+            // Route through CancelSelection (not the silent Exit) so OnModifierTraitSelectionCancelled
+            // runs and the ORIGINAL source card reverts to unselected — otherwise clicking another gem
+            // mid-targeting leaves the first gem picked and it gets played without its transmute
+            // (gameplay-v2 strict-targeting rule: valid target or the card goes back to unselected).
             if (_modifierTraitSelectionMode.IsActive)
             {
                 DealLogger.Log(LogCategory.Card, "Already in selection mode - cancelling current selection");
-                _modifierTraitSelectionMode.Exit();
+                _modifierTraitSelectionMode.CancelSelection();
                 return false; // Don't select the source card
             }
 
@@ -371,7 +393,22 @@ namespace Mustaverse.DEAL
                 }
             }
 
-            if (filteredCards.Count == 0)
+            // Effects can impose additional eligibility (e.g. only clubs may
+            // become diamonds). Use the same list for picking and highlighting,
+            // so the UI never invites a click that cannot change a card.
+            if (modifierTrait.SelectionCount > 0 && !modifierTrait.TargetsEnemyEntity &&
+                modifierTrait.Effects != null && modifierTrait.Effects.Length > 0)
+            {
+                filteredCards.RemoveAll(card => !Array.Exists(modifierTrait.Effects,
+                    effect => effect != null && effect.CanTargetCard(card)));
+            }
+
+            // An empty card-target list is still a previewable targeting state:
+            // show the source's effect and let the view dim every unavailable
+            // card. No effect can complete until a valid target is selected;
+            // tapping the source again or cancelling unwinds the normal mode.
+            if (filteredCards.Count == 0 &&
+                (modifierTrait.SelectionCount <= 0 || modifierTrait.TargetsEnemyEntity))
             {
                 DealLogger.LogWarning(LogCategory.Card, "No cards passed condition verification for ApplyOnClick modifier trait");
                 return false;
@@ -379,6 +416,12 @@ namespace Mustaverse.DEAL
 
             // Use the selection count from the modifier trait
             int requiredCount = modifierTrait.SelectionCount;
+
+            // Effects on the source card may grant extra picks (ModifierEffect.BonusSelectionCount),
+            // never beyond the number of cards that can actually be picked.
+            if (requiredCount > 0 && !modifierTrait.TargetsEnemyEntity)
+                requiredCount = Math.Min(requiredCount + ModifierEffect.BonusSelectionCountOn(sourceCard),
+                                         Math.Max(requiredCount, filteredCards.Count));
 
             // SelectionCount == 0 means no target picking is needed — the effects act on
             // the conditionCheckTarget holders directly (e.g. SystemDeck for score-modifying
@@ -532,8 +575,12 @@ namespace Mustaverse.DEAL
 
             if (_modifierTraitSelectionMode.ActiveModifierTrait != null && _modifierTraitSelectionMode.SourceCard != null)
             {
+                // 付費版 Slot 2「擴大影響範圍」:把相鄰、本來就能選的牌一起加進目標(沒有標記時原樣)。
+                List<BaseCard> targets = selectedCards;
+                SpreadTargets(ref targets);
+
                 // Apply the modifier trait effects to the selected cards
-                _modifierTraitSelectionMode.ActiveModifierTrait.ApplyEffects(_modifierTraitSelectionMode.SourceCard, selectedCards);
+                _modifierTraitSelectionMode.ActiveModifierTrait.ApplyEffects(_modifierTraitSelectionMode.SourceCard, targets);
                 
                 // Let the card remain selected
                 // Optionally refresh the owner to ensure UI is in correct state
@@ -541,15 +588,30 @@ namespace Mustaverse.DEAL
             }
         }
 
+        /// <summary>Paid edition: widens the picked targets to the neighbours an affix allows.</summary>
+        partial void SpreadTargets(ref List<BaseCard> targets);
+
         /// <summary>
-        /// Called when modifier trait selection is cancelled
+        /// Called when modifier trait selection is cancelled.
+        /// Gameplay-v2 strict targeting: the transmute is all-or-nothing — the player
+        /// either picks a valid target or the source card goes BACK TO UNSELECTED.
+        /// (The card was picked on selection-mode entry for visual feedback; a cancel
+        /// must revert that, or the card gets played without using its ability.)
         /// </summary>
         protected virtual void OnModifierTraitSelectionCancelled()
         {
-            if (_modifierTraitSelectionMode.SourceCard != null)
+            var sourceCard = _modifierTraitSelectionMode.SourceCard;
+            if (sourceCard != null)
             {
-                // Keep source card picked; refresh UI.
-                _modifierTraitSelectionMode.SourceCard.Owner?.OnRefreshData();
+                if (sourceCard.IsPicked)
+                {
+                    // Toggles through Owner.OnCardSelected so the pick buffer stays consistent.
+                    sourceCard.PerformDefaultSelection();
+                }
+                // A cancelled transmute also forgets any recorded exclusive choice so the
+                // next click re-offers the transmute/bonus decision.
+                CardTrait.ModifierChoiceRegistry.ClearChoice(sourceCard);
+                sourceCard.Owner?.OnRefreshData();
             }
         }
     }

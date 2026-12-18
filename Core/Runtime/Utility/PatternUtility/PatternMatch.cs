@@ -16,6 +16,8 @@ namespace Mustaverse.DEAL.Pattern
         /// SuitMatch: (int)GlobalEnum.PokerSuit.
         /// NumberMatch: the number value.
         /// NumberChain: the chain start number (lowest number in the run).
+        /// ExactMatch: number*100 + suit (see <see cref="ComposeKey"/>).
+        /// SuitChain: startNumber*100 + suit.
         /// Keys are ints so suit/number renames never break saves/logs.
         /// </summary>
         public int Key;
@@ -28,9 +30,23 @@ namespace Mustaverse.DEAL.Pattern
 
         /// <summary>
         /// 參與卡片數含重複 (cards participating, including duplicates).
-        /// Equals StackCount for SuitMatch/NumberMatch; for NumberChain it may
-        /// exceed StackCount when duplicate numbers fall inside the chain.
+        /// Equals StackCount for SuitMatch/NumberMatch/ExactMatch. For chains (V2,
+        /// one match per group) each group uses one card per number, so CardCount
+        /// equals StackCount per group; pre-v2 single-chain results may exceed it.
         /// </summary>
         public int CardCount;
+
+        /// <summary>
+        /// Key encoding for the two-axis types (ExactMatch / SuitChain):
+        /// number*100 + suit. Readable in serialized logs (700 = number 7, Spade).
+        /// </summary>
+        public static int ComposeKey(int number, int suit) => number * 100 + suit;
+
+        /// <summary>Inverse of <see cref="ComposeKey"/>.</summary>
+        public static void DecomposeKey(int key, out int number, out int suit)
+        {
+            number = key / 100;
+            suit = key % 100;
+        }
     }
 }

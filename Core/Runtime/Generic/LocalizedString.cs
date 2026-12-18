@@ -34,6 +34,22 @@ namespace Mustaverse.DEAL
         public string RawString => rawString;
         public bool UseLocalization => useLocalization;
 
+        /// <summary>原始參數(未解析)。給需要單獨顯示某個參數 —— 例如觸發條件名 —— 的 UI 用。</summary>
+        public System.Collections.Generic.IReadOnlyList<string> Args => args ?? System.Array.Empty<string>();
+
+        /// <summary>解析第 index 個參數:{KEY} 形式走 Resolver,其餘原樣回傳;越界回空字串。</summary>
+        public string ResolveArg(int index)
+        {
+            if (args == null || index < 0 || index >= args.Length) return string.Empty;
+            string arg = args[index];
+            if (!string.IsNullOrEmpty(arg) && arg.StartsWith("{") && arg.EndsWith("}"))
+            {
+                string subKey = arg.Substring(1, arg.Length - 2);
+                return Resolver != null ? Resolver(subKey) : subKey;
+            }
+            return arg ?? string.Empty;
+        }
+
         public LocalizedString(string key, bool useLocalization = false, params string[] args)
         {
             this.key = useLocalization ? key : string.Empty;
